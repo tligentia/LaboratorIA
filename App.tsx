@@ -1,5 +1,6 @@
+
 import React, { useState, useEffect, useRef } from 'react';
-import { Beaker, Flame, Thermometer, Activity, Trash2, RefreshCw, AlertTriangle, X, Snowflake, Loader2, Atom, Table2, Zap, Info, Settings2, Eye, EyeOff, XCircle, Search, Skull, Zap as ZapIcon, Microscope, Dna, FlaskConical, FileCode, Copy, Check } from 'lucide-react';
+import { Beaker, Flame, Thermometer, Activity, Trash2, RefreshCw, AlertTriangle, X, Snowflake, Loader2, Atom, Table2, Zap, Info, Settings2, Eye, EyeOff, XCircle, Search, Skull, Zap as ZapIcon, Microscope, Dna, FlaskConical, FileCode, Copy, Check, Key } from 'lucide-react';
 import { GoogleGenAI } from "@google/genai";
 import { Shell } from './Plantilla/Shell';
 import { Security } from './Plantilla/Seguridad';
@@ -24,6 +25,7 @@ const INITIAL_CHEMICALS = [
   { id: 'h2so4', name: 'Ácido Sulfúrico', formula: 'H₂SO₄', type: 'acid', ph: 0.3, color: 'rgba(255, 255, 0, 0.2)', density: 1.83, tempChange: 15, reactivity: 4, danger: 4, desc: "Ácido mineral fuerte y deshidratante." },
   { id: 'h3po4', name: 'Ácido Fosfórico', formula: 'H₃PO₄', type: 'acid', ph: 1.5, color: 'rgba(255, 255, 255, 0.6)', density: 1.88, tempChange: 1, reactivity: 1, danger: 1, desc: "Ácido usado en refrescos." },
   { id: 'ch3cooh', name: 'Ácido Acético', formula: 'CH₃COOH', type: 'acid', ph: 2.4, color: 'rgba(255, 255, 255, 0.4)', density: 1.05, tempChange: 0, reactivity: 1, danger: 1, desc: "Vinagre concentrado." },
+  { id: 'hclo4', name: 'Ácido Perclórico', formula: 'HClO₄', type: 'acid', ph: 0.1, color: 'rgba(255, 0, 0, 0.1)', density: 1.67, tempChange: 5, reactivity: 4, danger: 4, desc: "Ácido fortísimo y oxidante." },
   { id: 'naoh', name: 'Hidróxido de Sodio', formula: 'NaOH', type: 'base', ph: 13.0, color: 'rgba(31, 41, 55, 0.4)', density: 1.50, tempChange: 2, reactivity: 3, danger: 3, desc: "Base fuerte y densa." },
   { id: 'koh', name: 'Hidróxido de Potasio', formula: 'KOH', type: 'base', ph: 13.5, color: 'rgba(40, 40, 40, 0.3)', density: 2.04, tempChange: 3, reactivity: 3, danger: 3, desc: "Base fuerte, higroscópica." },
   { id: 'nh3', name: 'Amoníaco', formula: 'NH₃', type: 'base', ph: 11.6, color: 'rgba(0, 0, 255, 0.1)', density: 0.73, tempChange: -5, reactivity: 2, danger: 2, desc: "Gas incoloro de olor acre." },
@@ -39,6 +41,8 @@ const INITIAL_CHEMICALS = [
   { id: 'agno3', name: 'Nitrato de Plata', formula: 'AgNO₃', type: 'salt', ph: 6.0, color: 'rgba(240, 240, 240, 0.5)', density: 4.35, tempChange: 0, reactivity: 2, danger: 2, desc: "Precipita cloruros, mancha." },
   { id: 'ki', name: 'Yoduro de Potasio', formula: 'KI', type: 'salt', ph: 7.0, color: 'rgba(255, 255, 255, 0.8)', density: 3.12, tempChange: 0, reactivity: 2, danger: 1, desc: "Catalizador para peróxido." },
   { id: 'znso4', name: 'Sulfato de Zinc', formula: 'ZnSO₄', type: 'salt', ph: 5.0, color: 'rgba(255, 255, 255, 0.5)', density: 3.54, tempChange: 0, reactivity: 1, danger: 2, desc: "Sal cristalina blanca." },
+  { id: 'mgso4', name: 'Sulfato de Magnesio', formula: 'MgSO₄', type: 'salt', ph: 6.0, color: 'rgba(255, 255, 255, 0.4)', density: 2.66, tempChange: 0, reactivity: 0, danger: 0, desc: "Sal de Epsom." },
+  { id: 'pbno32', name: 'Nitrato de Plomo', formula: 'Pb(NO₃)₂', type: 'salt', ph: 4.0, color: 'rgba(255, 255, 255, 0.9)', density: 4.53, tempChange: 0, reactivity: 2, danger: 3, desc: "Sal tóxica de metal pesado." },
   { id: 'caco3', name: 'Carbonato de Calcio', formula: 'CaCO₃', type: 'salt', ph: 9.4, color: 'rgba(255, 255, 255, 1)', density: 2.71, tempChange: 0, reactivity: 1, danger: 0, desc: "Mármol/Tiza en polvo." },
   { id: 'h2o2', name: 'Peróxido de Hidrógeno', formula: 'H₂O₂', type: 'oxidizer', ph: 4.5, color: 'rgba(255, 255, 255, 0.3)', density: 1.45, tempChange: 2, reactivity: 3, danger: 2, desc: "Agente oxidante y blanqueador." },
 
@@ -46,6 +50,7 @@ const INITIAL_CHEMICALS = [
   { id: 'c2h5oh', name: 'Etanol', formula: 'C₂H₅OH', type: 'solvent', ph: 7.3, color: 'rgba(200, 200, 200, 0.1)', density: 0.79, tempChange: -2, reactivity: 1, danger: 2, desc: "Alcohol volátil e inflamable." },
   { id: 'ch3oh', name: 'Metanol', formula: 'CH₃OH', type: 'solvent', ph: 7.0, color: 'rgba(255, 255, 255, 0.05)', density: 0.79, tempChange: -2, reactivity: 1, danger: 3, desc: "Alcohol tóxico e inflamable." },
   { id: 'acetone', name: 'Acetona', formula: 'C₃H₆O', type: 'solvent', ph: 7.0, color: 'rgba(255, 255, 255, 0.1)', density: 0.78, tempChange: -3, reactivity: 1, danger: 2, desc: "Disolvente orgánico común." },
+  { id: 'c6h6', name: 'Benceno', formula: 'C₆H₆', type: 'solvent', ph: 7.0, color: 'rgba(200, 200, 255, 0.05)', density: 0.87, tempChange: 0, reactivity: 2, danger: 4, desc: "Solvente cancerígeno, aroma dulce." },
   { id: 'glycerin', name: 'Glicerina', formula: 'C₃H₈O₃', type: 'organic', ph: 7.0, color: 'rgba(255, 255, 255, 0.5)', density: 1.26, tempChange: 0, reactivity: 1, danger: 0, desc: "Líquido viscoso dulce." },
   { id: 'c6h12o6', name: 'Glucosa', formula: 'C₆H₁₂O₆', type: 'organic', ph: 7.0, color: 'rgba(255, 255, 240, 0.6)', density: 1.54, tempChange: 0, reactivity: 1, danger: 0, desc: "Azúcar simple." },
   { id: 'c12h22o11', name: 'Sacarosa', formula: 'C₁₂H₂₂O₁₁', type: 'organic', ph: 7.0, color: 'rgba(255, 255, 255, 0.9)', density: 1.59, tempChange: 0, reactivity: 1, danger: 0, desc: "Azúcar común." },
@@ -57,11 +62,13 @@ const INITIAL_CHEMICALS = [
   { id: 'fe', name: 'Hierro (Limaduras)', formula: 'Fe', type: 'metal', ph: 7.0, color: 'rgba(50, 50, 50, 1)', density: 7.87, tempChange: 0, reactivity: 2, danger: 0, desc: "Metal ferromagnético." },
   { id: 'al', name: 'Aluminio (Papel)', formula: 'Al', type: 'metal', ph: 7.0, color: 'rgba(220, 220, 225, 1)', density: 2.70, tempChange: 0, reactivity: 2, danger: 0, desc: "Metal ligero reactivo." },
   { id: 'i2', name: 'Yodo (Cristales)', formula: 'I₂', type: 'halogen', ph: 5.5, color: 'rgba(75, 0, 130, 0.9)', density: 4.93, tempChange: 0, reactivity: 2, danger: 2, desc: "Sólido violeta oscuro, sublima." },
+  { id: 's8', name: 'Azufre (Polvo)', formula: 'S₈', type: 'non-metal', ph: 7.0, color: 'rgba(255, 255, 0, 0.9)', density: 2.07, tempChange: 0, reactivity: 1, danger: 1, desc: "Polvo amarillo característico." },
 
   // --- Indicadores ---
   { id: 'phen', name: 'Fenolftaleína', formula: 'C₂₀H₁₄O₄', type: 'indicator', ph: 7.0, color: 'rgba(255, 192, 203, 0.2)', density: 1.28, tempChange: 0, reactivity: 0, danger: 0, desc: "Incoloro en ácido, rosa en base." },
   { id: 'meto', name: 'Naranja de Metilo', formula: 'C₁₄H₁₄N₃NaO₃S', type: 'indicator', ph: 7.0, color: 'rgba(255, 165, 0, 0.5)', density: 1.00, tempChange: 0, reactivity: 0, danger: 0, desc: "Rojo en ácido, naranja/amarillo en base." },
   { id: 'brot', name: 'Azul de Bromotimol', formula: 'C₂₇H₂₈Br₂O₅S', type: 'indicator', ph: 7.0, color: 'rgba(0, 0, 255, 0.3)', density: 1.00, tempChange: 0, reactivity: 0, danger: 0, desc: "Amarillo en ácido, azul en base." },
+  { id: 'univ', name: 'Indicador Universal', formula: 'Mix', type: 'indicator', ph: 7.0, color: 'rgba(0, 255, 0, 0.3)', density: 1.00, tempChange: 0, reactivity: 0, danger: 1, desc: "Cambia de espectro según pH." },
 ];
 
 const FAMILY_COLORS: Record<string, string> = {
@@ -136,7 +143,6 @@ const ELEMENTS_DATA: Element[] = RAW_ELEMENTS.map((raw, index) => {
   const n = index + 1;
   const [s, name, cat] = raw.split(',');
   
-  // Logic for Position (Period and Group)
   let p = 0;
   let g = 0;
 
@@ -163,12 +169,7 @@ const ELEMENTS_DATA: Element[] = RAW_ELEMENTS.map((raw, index) => {
   if (n >= 13 && n <= 18) g = n;
 
   return {
-    n,
-    s,
-    name,
-    cat,
-    g,
-    p,
+    n, s, name, cat, g, p,
     mass: (n * 2 + (n > 20 ? n * 0.5 : 0)).toFixed(2), 
     config: `[${n > 86 ? 'Rn' : n > 54 ? 'Xe' : n > 36 ? 'Kr' : n > 18 ? 'Ar' : n > 10 ? 'Ne' : n > 2 ? 'He' : ''}]...`
   };
@@ -177,6 +178,7 @@ const ELEMENTS_DATA: Element[] = RAW_ELEMENTS.map((raw, index) => {
 export default function App() {
   const [isAuth, setIsAuth] = useState(false);
   const [userIp, setUserIp] = useState<string | null>(null);
+  const [apiKey, setApiKey] = useState(localStorage.getItem('app_apikey') || '');
 
   const [inventory, setInventory] = useState(INITIAL_CHEMICALS);
   const [beakerContents, setBeakerContents] = useState<any[]>([]);
@@ -188,6 +190,7 @@ export default function App() {
   const [isSpinning, setIsSpinning] = useState(false);
   const [addAmount, setAddAmount] = useState(50);
   const [predictionMode, setPredictionMode] = useState(false);
+  const [quotaExhausted, setQuotaExhausted] = useState(false);
   
   const [showTableModal, setShowTableModal] = useState(false);
   const [showQuizModal, setShowQuizModal] = useState(false);
@@ -229,6 +232,11 @@ export default function App() {
     setIsAuth(true);
   };
 
+  const handleApiKeySave = (key: string) => {
+    localStorage.setItem('app_apikey', key);
+    setApiKey(key);
+  };
+
   const handleCopyPrompt = () => {
     navigator.clipboard.writeText(PROMPT_TEXT).then(() => {
       setCopiedPrompt(true);
@@ -236,19 +244,22 @@ export default function App() {
     });
   };
 
+  const openKeySelector = async () => {
+    // If the window.aistudio helper exists, use it.
+    if (window.aistudio?.openSelectKey) {
+      await window.aistudio.openSelectKey();
+      setQuotaExhausted(false);
+      setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: "CLAVE ACTUALIZADA: Se ha cambiado el origen de la API Key.", type: 'info' }]);
+    }
+  };
+
   const callGeminiIA = async (mode: string, extraData: any = null) => {
     if (loadingAi) return;
     setLoadingAi(true);
+    setQuotaExhausted(false);
     
-    if (mode === 'quiz') {
-      setShowQuizModal(true);
-      setQuizData(null);
-      setQuizAnswered(null);
-    }
-    if (mode === 'microscope') {
-      setShowMicroscopeModal(true);
-      setMicroscopeData(null);
-    }
+    if (mode === 'quiz') { setShowQuizModal(true); setQuizData(null); setQuizAnswered(null); }
+    if (mode === 'microscope') { setShowMicroscopeModal(true); setMicroscopeData(null); }
 
     try {
       const contentsList = beakerContents.map(c => c.chem.name).join(', ') || "Vaso vacío";
@@ -261,13 +272,14 @@ export default function App() {
         prompt = `Actúa como un microscopio electrónico. Describe molecularmente una mezcla de ${contentsList} a ${temperature.toFixed(1)}°C y pH ${ph.toFixed(1)}. Responde en JSON: {title, visual_description, main_species: ["especie1", "especie2"], molecular_activity}`;
       } else if (mode === 'synthesis') {
         model = 'gemini-3-pro-preview';
-        prompt = `Genera un compuesto químico virtual estable correspondiente al identificador "${extraData}" (puede ser una fórmula química compuesta por elementos o un nombre de compuesto común/IUPAC). Si es un nombre, deduce su fórmula. Responde en JSON siguiendo este esquema exacto: {id, name, formula, type, ph, color(rgba), density, tempChange, reactivity(1-3), danger(1-3), desc}`;
+        prompt = `Genera un compuesto químico virtual estable correspondiente al identificador "${extraData}" (fórmula o nombre). Responde en JSON: {id, name, formula, type, ph, color(rgba), density, tempChange, reactivity(1-3), danger(1-3), desc}`;
       } else if (mode === 'quiz') {
         prompt = `Genera una pregunta de selección múltiple sobre química relacionada con estos reactivos: ${contentsList}. Responde en JSON: {question, options: [4 strings], correct_index: number, explanation}`;
       }
 
-      // @google/genai Coding Guidelines: Initialization must strictly use { apiKey: process.env.API_KEY } directly.
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+      // Priority: local apiKey if set, otherwise global process.env.API_KEY
+      const currentKey = apiKey || process.env.API_KEY;
+      const ai = new GoogleGenAI({ apiKey: currentKey });
       const response = await ai.models.generateContent({
         model: model,
         contents: prompt,
@@ -294,10 +306,19 @@ export default function App() {
           type: 'reaction' 
         }]);
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
-      setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: "ERROR: El motor IA no pudo procesar la solicitud molecular.", type: 'reaction' }]);
+      const isQuotaError = e.message?.includes('429') || e.message?.toLowerCase().includes('quota') || e.message?.toLowerCase().includes('resource_exhausted');
+      
+      if (isQuotaError) {
+        setQuotaExhausted(true);
+        setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: "ALERTA: Cuota de IA agotada. Selecciona una clave personal para continuar.", type: 'reaction' }]);
+      } else {
+        setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: `ERROR: ${e.message || "Fallo en la comunicación."}`, type: 'reaction' }]);
+      }
+      
       if (mode === 'microscope') setShowMicroscopeModal(false);
+      if (mode === 'quiz') setShowQuizModal(false);
     } finally {
       setLoadingAi(false);
     }
@@ -316,25 +337,14 @@ export default function App() {
   };
 
   const resetLab = () => {
-    setBeakerContents([]);
-    setPh(7.0);
-    setTemperature(21.0);
-    setTotalVolume(0);
-    setIsExploded(false);
+    setBeakerContents([]); setPh(7.0); setTemperature(21.0); setTotalVolume(0); setIsExploded(false);
     setReactionLog([{ time: new Date().toLocaleTimeString(), text: "Sistema reiniciado.", type: 'info' }]);
   };
 
-  if (!isAuth) {
-    return <Security onLogin={handleLogin} />;
-  }
+  if (!isAuth) return <Security onLogin={handleLogin} />;
 
   return (
-    <Shell 
-      onCrear={() => setShowTableModal(true)}
-      onMicro={() => callGeminiIA('microscope')}
-      onDesafio={() => callGeminiIA('quiz')}
-      userIp={userIp}
-    >
+    <Shell onCrear={() => setShowTableModal(true)} onMicro={() => callGeminiIA('microscope')} onDesafio={() => callGeminiIA('quiz')} userIp={userIp} apiKey={apiKey} onApiKeySave={handleApiKeySave}>
       <div className="flex w-full h-[calc(100vh-180px)] gap-6 animate-in fade-in duration-700">
         
         <aside className="w-80 bg-white border border-gray-200 rounded-3xl flex flex-col overflow-hidden shadow-sm">
@@ -344,28 +354,23 @@ export default function App() {
                 <Settings2 size={14} /> Dosificación
               </h3>
               <div className="flex items-center gap-3">
-                <input 
-                  type="range" min="10" max="100" step="10" 
-                  value={addAmount} 
-                  onChange={(e) => setAddAmount(Number(e.target.value))}
-                  className="flex-1 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-red-700"
-                />
+                <input type="range" min="10" max="100" step="10" value={addAmount} onChange={(e) => setAddAmount(Number(e.target.value))} className="flex-1 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-red-700" />
                 <span className="font-mono font-bold text-gray-900 text-xs w-8 text-right">{addAmount}ml</span>
-                <button 
-                  onClick={() => setPredictionMode(!predictionMode)}
-                  className={`p-2 rounded-xl transition-all border ${
-                    predictionMode ? 'bg-red-700 text-white border-red-700 shadow-md' : 'bg-gray-100 text-gray-400 border-transparent hover:bg-gray-200 hover:text-gray-600'
-                  }`}
-                  title={predictionMode ? "Predictor IA Activo" : "Activar Predictor"}
-                >
+                <button onClick={() => setPredictionMode(!predictionMode)} className={`p-2 rounded-xl transition-all border ${predictionMode ? 'bg-red-700 text-white border-red-700 shadow-md' : 'bg-gray-100 text-gray-400 border-transparent hover:bg-gray-200 hover:text-gray-600'}`} title={predictionMode ? "Predictor IA Activo" : "Activar Predictor"}>
                   {predictionMode ? <Eye size={16} /> : <EyeOff size={16} />}
                 </button>
               </div>
             </div>
-            {predictionMode && (
-              <div className="bg-red-50 text-red-700 p-2 rounded-lg text-[9px] font-black text-center uppercase tracking-wider animate-in fade-in slide-in-from-top-1">
-                Modo Predicción Activo
+            {quotaExhausted && (
+              <div className="bg-red-700 text-white p-3 rounded-2xl flex flex-col gap-2 animate-bounce">
+                <p className="text-[9px] font-black uppercase tracking-widest text-center">Cuota Agotada</p>
+                <button onClick={openKeySelector} className="bg-white text-red-700 py-1.5 rounded-xl font-black text-[9px] uppercase tracking-widest hover:bg-gray-100 flex items-center justify-center gap-1">
+                  <Key size={10} /> Cambiar Clave
+                </button>
               </div>
+            )}
+            {predictionMode && !quotaExhausted && (
+              <div className="bg-red-50 text-red-700 p-2 rounded-lg text-[9px] font-black text-center uppercase tracking-wider animate-in fade-in slide-in-from-top-1">Modo Predicción Activo</div>
             )}
           </div>
 
@@ -391,9 +396,7 @@ export default function App() {
             <div className="absolute inset-0 z-50 bg-white/60 backdrop-blur-sm flex flex-col items-center justify-center animate-in fade-in duration-300">
                <div className="bg-white p-8 rounded-[2.5rem] shadow-2xl flex flex-col items-center border border-gray-100">
                   <Loader2 size={48} className="text-red-700 animate-spin mb-4" />
-                  <p className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-900 animate-pulse">
-                    Procesando IA...
-                  </p>
+                  <p className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-900 animate-pulse">Procesando IA...</p>
                </div>
             </div>
           )}
@@ -444,34 +447,22 @@ export default function App() {
           <div className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col border border-gray-100">
             <div className="p-8 border-b border-indigo-100 flex justify-between items-center bg-indigo-50/50">
               <div className="flex items-center gap-4">
-                 <div className="p-3 bg-indigo-100 text-indigo-700 rounded-2xl">
-                    <FileCode size={28} />
-                 </div>
+                 <div className="p-3 bg-indigo-100 text-indigo-700 rounded-2xl"><FileCode size={28} /></div>
                  <div>
                     <h3 className="text-xl font-black text-gray-900 uppercase tracking-tighter">Generador de Prompt</h3>
                     <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Configuración Molecular</p>
                  </div>
               </div>
               <div className="flex items-center gap-8">
-                <img 
-                  src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://laboratoria.tligent.com/" 
-                  alt="QR Code" 
-                  className="w-32 h-32 rounded-2xl border-4 border-white shadow-xl bg-white"
-                />
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://laboratoria.tligent.com/" alt="QR Code" className="w-32 h-32 rounded-2xl border-4 border-white shadow-xl bg-white" />
                 <button onClick={() => setShowPromptModal(false)} className="text-gray-400 hover:text-indigo-700 transition-colors"><X size={32}/></button>
               </div>
             </div>
-            
             <div className="p-8 overflow-y-auto custom-scrollbar flex-1 relative">
                <div className="bg-gray-900 rounded-3xl p-6 relative group border border-gray-800 shadow-inner">
-                  <pre className="text-xs font-mono text-gray-300 whitespace-pre-wrap leading-relaxed">
-                    {PROMPT_TEXT}
-                  </pre>
+                  <pre className="text-xs font-mono text-gray-300 whitespace-pre-wrap leading-relaxed">{PROMPT_TEXT}</pre>
                   <div className="absolute top-4 right-4">
-                    <button 
-                      onClick={handleCopyPrompt}
-                      className="bg-white/10 hover:bg-white text-white hover:text-gray-900 p-2 rounded-xl backdrop-blur-md transition-all border border-white/20 flex items-center gap-2"
-                    >
+                    <button onClick={handleCopyPrompt} className="bg-white/10 hover:bg-white text-white hover:text-gray-900 p-2 rounded-xl backdrop-blur-md transition-all border border-white/20 flex items-center gap-2">
                       {copiedPrompt ? <Check size={16} /> : <Copy size={16} />}
                       <span className="text-[10px] font-black uppercase tracking-widest">{copiedPrompt ? 'Copiado' : 'Copiar'}</span>
                     </button>
@@ -487,9 +478,7 @@ export default function App() {
           <div className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col border border-gray-100">
             <div className="p-8 border-b border-teal-100 flex justify-between items-center bg-teal-50/50">
               <div className="flex items-center gap-4">
-                 <div className="p-3 bg-teal-100 text-teal-700 rounded-2xl">
-                    <Microscope size={28} />
-                 </div>
+                 <div className="p-3 bg-teal-100 text-teal-700 rounded-2xl"><Microscope size={28} /></div>
                  <div>
                     <h3 className="text-xl font-black text-gray-900 uppercase tracking-tighter">Análisis Molecular</h3>
                     <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Informe de Microscopía Electrónica</p>
@@ -497,7 +486,6 @@ export default function App() {
               </div>
               <button onClick={() => setShowMicroscopeModal(false)} className="text-gray-400 hover:text-teal-700"><X size={32}/></button>
             </div>
-            
             <div className="p-8 overflow-y-auto custom-scrollbar">
               {loadingAi ? (
                  <div className="flex flex-col items-center gap-6 py-12">
@@ -515,9 +503,7 @@ export default function App() {
                        <h5 className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-3 flex items-center gap-2"><FlaskConical size={14}/> Especies Detectadas</h5>
                        <div className="flex flex-wrap gap-2">
                           {microscopeData.main_species?.map((s: string, i: number) => (
-                             <span key={i} className="px-3 py-1.5 bg-teal-50 border border-teal-100 text-teal-800 rounded-xl text-xs font-bold uppercase tracking-wide">
-                                {s}
-                             </span>
+                             <span key={i} className="px-3 py-1.5 bg-teal-50 border border-teal-100 text-teal-800 rounded-xl text-xs font-bold uppercase tracking-wide">{s}</span>
                           ))}
                        </div>
                     </div>
@@ -550,17 +536,7 @@ export default function App() {
                   <p className="text-lg font-black text-gray-900 leading-tight">{quizData.question}</p>
                   <div className="space-y-3">
                     {quizData.options.map((opt: string, i: number) => (
-                      <button 
-                        key={i} 
-                        onClick={() => setQuizAnswered(i)}
-                        className={`w-full text-left p-4 rounded-2xl border transition-all text-xs font-bold uppercase ${
-                          quizAnswered === null ? 'bg-white border-gray-100 hover:border-purple-700' : 
-                          i === (quizData.correct_index as number) ? 'bg-green-700 text-white' : 
-                          i === quizAnswered ? 'bg-red-700 text-white' : 'bg-gray-50 text-gray-300'
-                        }`}
-                      >
-                        {opt}
-                      </button>
+                      <button key={i} onClick={() => setQuizAnswered(i)} className={`w-full text-left p-4 rounded-2xl border transition-all text-xs font-bold uppercase ${quizAnswered === null ? 'bg-white border-gray-100 hover:border-purple-700' : i === (quizData.correct_index as number) ? 'bg-green-700 text-white' : i === quizAnswered ? 'bg-red-700 text-white' : 'bg-gray-50 text-gray-300'}`}>{opt}</button>
                     ))}
                   </div>
                   {quizAnswered !== null && <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-xs text-gray-600 font-medium">{quizData.explanation}</div>}
@@ -588,13 +564,7 @@ export default function App() {
               <div className="flex-1 overflow-auto custom-scrollbar p-2 bg-white rounded-2xl shadow-inner">
                 <div className="grid gap-0.5 min-w-[800px]" style={{ gridTemplateColumns: 'repeat(18, minmax(0, 1fr))', gridTemplateRows: 'repeat(10, minmax(0, 1fr))' }}>
                   {ELEMENTS_DATA.map(el => (
-                    <button 
-                      key={el.n}
-                      onMouseEnter={() => setHoveredElement(el)}
-                      onClick={() => setComposition(prev => ({ ...prev, [el.s]: (prev[el.s] || 0) + 1 }))}
-                      style={{ gridColumn: el.g, gridRow: el.p }}
-                      className={`relative p-0.5 aspect-square rounded-md border flex flex-col items-center justify-center transition-all duration-200 group active:scale-90 hover:shadow-lg hover:z-10 ${FAMILY_COLORS[el.cat] || FAMILY_COLORS['unknown']}`}
-                    >
+                    <button key={el.n} onMouseEnter={() => setHoveredElement(el)} onClick={() => setComposition(prev => ({ ...prev, [el.s]: (prev[el.s] || 0) + 1 }))} style={{ gridColumn: el.g, gridRow: el.p }} className={`relative p-0.5 aspect-square rounded-md border flex flex-col items-center justify-center transition-all duration-200 group active:scale-90 hover:shadow-lg hover:z-10 ${FAMILY_COLORS[el.cat] || FAMILY_COLORS['unknown']}`}>
                       <span className="text-[5px] font-mono opacity-50 absolute top-0.5 left-0.5">{el.n}</span>
                       <span className="text-sm font-black tracking-tighter leading-none group-hover:scale-110 transition-transform">{el.s}</span>
                       <span className="text-[4px] uppercase font-bold truncate w-full text-center mt-0.5 opacity-60">{el.name}</span>
@@ -606,80 +576,32 @@ export default function App() {
               </div>
               <div className="w-80 flex flex-col gap-4">
                 <div className="bg-white border-2 border-gray-100 rounded-[2rem] p-6 shadow-xl flex-1 flex flex-col min-h-0 relative">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-red-700 mb-3 flex items-center gap-2 shrink-0">
-                    <Atom size={12} /> Cámara de Síntesis
-                  </h4>
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-red-700 mb-3 flex items-center gap-2 shrink-0"><Atom size={12} /> Cámara de Síntesis</h4>
                   <div className="flex-1 overflow-y-auto custom-scrollbar min-h-[40px] flex flex-wrap gap-1 font-mono text-xl font-black mb-4 items-start content-start">
                     {Object.entries(composition).map(([s, c]) => (
-                      <span key={s} className="bg-gray-100 border border-gray-200 text-gray-900 px-2 py-1 rounded-lg flex items-center gap-1 group cursor-pointer hover:bg-red-50 hover:border-red-200 hover:text-red-700 transition-all"
-                        onClick={() => setComposition(prev => { const n={...prev}; delete n[s]; return n; })}>
+                      <span key={s} className="bg-gray-100 border border-gray-200 text-gray-900 px-2 py-1 rounded-lg flex items-center gap-1 group cursor-pointer hover:bg-red-50 hover:border-red-200 hover:text-red-700 transition-all" onClick={() => setComposition(prev => { const n={...prev}; delete n[s]; return n; })}>
                         {s}<sub className="text-xs text-gray-500 group-hover:text-red-500">{(c as number) > 1 ? c : ''}</sub>
                       </span>
                     ))}
-                    {Object.keys(composition).length === 0 && !manualCompoundName && <span className="text-gray-300 text-[10px] italic">Seleccione elementos o escriba abajo...</span>}
+                    {Object.keys(composition).length === 0 && !manualCompoundName && <span className="text-gray-300 text-[10px] italic">Seleccione elementos...</span>}
                   </div>
-                  <div className="mb-4 relative group shrink-0">
-                      <input 
-                          type="text" 
-                          value={manualCompoundName}
-                          onChange={(e) => setManualCompoundName(e.target.value)}
-                          placeholder="Nombre del compuesto (ej. Agua, Sal...)"
-                          className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-xs font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-red-700 focus:ring-4 focus:ring-red-50 outline-none transition-all placeholder:text-gray-400"
-                      />
-                      {manualCompoundName ? (
-                        <button onClick={() => setManualCompoundName('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-700 transition-colors"><XCircle size={14} /></button>
-                      ) : (
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"><Search size={14} /></div>
-                      )}
-                  </div>
+                  <input type="text" value={manualCompoundName} onChange={(e) => setManualCompoundName(e.target.value)} placeholder="Nombre manual..." className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-xs font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-red-700 outline-none transition-all placeholder:text-gray-400 mb-4" />
                   <div className="shrink-0 space-y-2">
-                    <button 
-                        onClick={() => {
-                            const formula = Object.entries(composition).map(([s,c])=>`${s}${c}`).join('');
-                            const payload = manualCompoundName.trim() ? manualCompoundName : formula;
-                            callGeminiIA('synthesis', payload);
-                        }}
-                        disabled={(Object.keys(composition).length === 0 && !manualCompoundName.trim()) || loadingAi}
-                        className="w-full py-4 bg-red-700 hover:bg-gray-900 text-white rounded-2xl font-black uppercase tracking-widest transition-all shadow-lg shadow-red-700/20 flex items-center justify-center gap-3 disabled:opacity-20 active:scale-95"
-                    >
-                        {loadingAi ? <Loader2 className="animate-spin" size={20} /> : <Zap size={20} />}
-                        Sintetizar
+                    <button onClick={() => { const formula = Object.entries(composition).map(([s,c])=>`${s}${c}`).join(''); callGeminiIA('synthesis', manualCompoundName.trim() || formula); }} disabled={(Object.keys(composition).length === 0 && !manualCompoundName.trim()) || loadingAi} className="w-full py-4 bg-red-700 hover:bg-gray-900 text-white rounded-2xl font-black uppercase tracking-widest transition-all shadow-lg shadow-red-700/20 flex items-center justify-center gap-3 disabled:opacity-20 active:scale-95">
+                        {loadingAi ? <Loader2 className="animate-spin" size={20} /> : <Zap size={20} />} Sintetizar
                     </button>
-                    <button onClick={() => { setComposition({}); setManualCompoundName(""); }} className="w-full text-[8px] font-black uppercase text-gray-400 hover:text-red-700 transition-colors">Limpiar Todo</button>
+                    <button onClick={() => { setComposition({}); setManualCompoundName(""); }} className="w-full text-[8px] font-black uppercase text-gray-400 hover:text-red-700 transition-colors">Limpiar</button>
                   </div>
                 </div>
                 <div className={`h-auto shrink-0 rounded-[2rem] border-2 p-4 flex flex-col transition-all duration-500 shadow-sm ${hoveredElement ? FAMILY_COLORS[hoveredElement.cat] : 'bg-white border-gray-100'}`}>
                   {hoveredElement ? (
                     <div className="animate-in fade-in slide-in-from-right-4">
-                      <div className="flex justify-between items-start mb-2">
-                        <span className="text-3xl font-mono font-black">{hoveredElement.n}</span>
-                        <div className="text-right">
-                          <p className="text-[7px] font-black uppercase opacity-60">Masa</p>
-                          <p className="text-[10px] font-bold">{hoveredElement.mass}</p>
-                        </div>
-                      </div>
+                      <div className="flex justify-between items-start mb-2"><span className="text-3xl font-mono font-black">{hoveredElement.n}</span><div className="text-right"><p className="text-[7px] font-black uppercase opacity-60">Masa</p><p className="text-[10px] font-bold">{hoveredElement.mass}</p></div></div>
                       <h4 className="text-5xl font-black tracking-tighter mb-1 leading-none">{hoveredElement.s}</h4>
                       <h5 className="text-sm font-black uppercase tracking-tight opacity-90 mb-3 leading-tight">{hoveredElement.name}</h5>
-                      <div className="space-y-1.5">
-                        <div className="bg-white/50 p-1.5 rounded-lg border border-black/5">
-                          <p className="text-[7px] font-black uppercase opacity-50 mb-0.5">Familia</p>
-                          <p className="text-[8px] font-bold uppercase tracking-widest truncate">{hoveredElement.cat.replace('-', ' ')}</p>
-                        </div>
-                        <div className="bg-white/50 p-1.5 rounded-lg border border-black/5">
-                          <p className="text-[7px] font-black uppercase opacity-50 mb-0.5">Configuración</p>
-                          <p className="text-[9px] font-mono font-bold truncate">{hoveredElement.config}</p>
-                        </div>
-                        <div className="bg-white/50 p-1.5 rounded-lg border border-black/5">
-                          <p className="text-[7px] font-black uppercase opacity-50 mb-0.5">Ubicación</p>
-                          <p className="text-[9px] font-bold">P{hoveredElement.p} • G{hoveredElement.g}</p>
-                        </div>
-                      </div>
                     </div>
                   ) : (
-                    <div className="py-8 flex flex-col items-center justify-center text-center opacity-30">
-                      <Info size={32} className="mb-2" />
-                      <p className="text-[10px] font-black uppercase tracking-widest">Detalles científicos</p>
-                    </div>
+                    <div className="py-8 flex flex-col items-center justify-center text-center opacity-30"><Info size={32} className="mb-2" /><p className="text-[10px] font-black uppercase tracking-widest">Detalles científicos</p></div>
                   )}
                 </div>
               </div>

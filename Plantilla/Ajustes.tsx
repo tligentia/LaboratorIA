@@ -1,19 +1,22 @@
+
 import React, { useState, useEffect } from 'react';
-import { X, ShieldCheck, RefreshCcw, Database, Loader2, Sparkles, Send, Cpu, ChevronDown, Globe, Plus, Zap } from 'lucide-react';
-import { crypto, validateKey, listAvailableModels, askGemini } from './Parameters';
+import { X, ShieldCheck, RefreshCcw, Database, Loader2, Sparkles, Send, Cpu, ChevronDown, Globe, Plus, Zap, Key, Eye, EyeOff } from 'lucide-react';
+import { crypto, validateKey, listAvailableModels, askGemini, getShortcutKey } from './Parameters';
 import { Obfuscator } from './Obfuscator';
 
 interface AjustesProps {
   isOpen: boolean;
   onClose: () => void;
   userIp: string | null;
+  apiKey: string;
+  onApiKeySave: (key: string) => void;
 }
 
-// Fix: Removed apiKey and onApiKeySave props to comply with strict GenAI security guidelines
-export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => {
+export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKey, onApiKeySave }) => {
   const [showObfuscator, setShowObfuscator] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [isValidating, setIsValidating] = useState(false);
+  const [showKey, setShowKey] = useState(false);
   
   // AI Sandbox states
   const [aiQuestion, setAiQuestion] = useState('');
@@ -60,12 +63,23 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => 
     }
   };
 
-  const handleConfigCheck = async () => {
+  const handleConfigCheck = async (keyToValidate?: string) => {
     setIsValidating(true);
-    const ok = await validateKey();
+    const ok = await validateKey(keyToValidate || apiKey);
     setStatus(ok ? 'success' : 'error');
     if (ok) await loadModels();
     setIsValidating(false);
+  };
+
+  const handleKeyChange = (val: string) => {
+    const shortcut = getShortcutKey(val);
+    if (shortcut) {
+      onApiKeySave(shortcut);
+      handleConfigCheck(shortcut);
+    } else {
+      onApiKeySave(val);
+    }
+    setStatus('idle');
   };
 
   useEffect(() => {
@@ -94,7 +108,7 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => 
     if (!aiQuestion.trim() || isAsking) return;
     setIsAsking(true);
     try {
-      const res = await askGemini(aiQuestion, selectedModel);
+      const res = await askGemini(aiQuestion, selectedModel, apiKey);
       setAiAnswer(res);
     } catch (e: any) {
       setAiAnswer(`System Error: ${e.message}`);
@@ -109,7 +123,6 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => 
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-md animate-in fade-in duration-300">
       <div className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-xl max-h-[95vh] overflow-hidden flex flex-col border border-gray-100 animate-in zoom-in-95">
         
-        {/* HEADER COMPACTO */}
         <div className="px-8 py-5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
           <div className="flex items-center gap-4">
             <div className="p-2 bg-gray-900 rounded-xl text-white shadow-lg"><ShieldCheck size={20} /></div>
@@ -125,9 +138,34 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => 
 
         <div className="p-6 overflow-y-auto space-y-6 custom-scrollbar">
           
-          {/* SECCIÓN 1: CONFIGURACIÓN DE MOTOR */}
           <div className="space-y-4 bg-gray-50/30 p-4 rounded-3xl border border-gray-100">
-            {/* Fix: Removed API Key input as it must be obtained exclusively from process.env.API_KEY */}
+            <div className="space-y-2">
+              <label className="text-[10px] font-black uppercase tracking-widest text-gray-900 flex items-center gap-2 px-1">
+                <Key size={14} className="text-red-700" /> Gemini API Key
+              </label>
+              <div className="relative group/key">
+                <input 
+                  type={showKey ? "text" : "password"}
+                  value={apiKey}
+                  onChange={(e) => handleKeyChange(e.target.value)}
+                  placeholder="Introduzca clave o atajo (ok/cv)..."
+                  className="w-full bg-white border border-gray-200 p-3 pr-20 rounded-2xl text-xs font-mono focus:ring-2 focus:ring-gray-900 outline-none transition-all"
+                />
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                  <button 
+                    type="button"
+                    onClick={() => setShowKey(!showKey)}
+                    className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-900 transition-all"
+                    title={showKey ? "Ocultar Clave" : "Mostrar Clave"}
+                  >
+                    {showKey ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                  <div className="text-gray-300 border-l border-gray-100 pl-2">
+                     {status === 'success' ? <Zap size={14} className="text-green-500" fill="currentColor" /> : <ShieldCheck size={14} />}
+                  </div>
+                </div>
+              </div>
+            </div>
             
             <div className="space-y-2">
               <label className="text-[10px] font-black uppercase tracking-widest text-gray-900 flex items-center gap-2 px-1">
@@ -154,15 +192,9 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => 
                   <ChevronDown size={16} />
                 </div>
               </div>
-              {selectedModel.includes('flash') && (
-                <p className={`text-[8px] font-black uppercase tracking-widest ml-1 animate-pulse transition-colors duration-300 ${status === 'success' ? 'text-green-800' : 'text-red-700'}`}>
-                  MOTOR FLASH ACTIVO: MULTIMODAL & LOW LATENCY
-                </p>
-              )}
             </div>
           </div>
 
-          {/* ESTADO Y ACCESO RÁPIDO */}
           <div className="flex flex-col sm:flex-row gap-3">
              <div className="flex-1 flex items-center justify-between bg-white border border-gray-100 p-3 rounded-2xl shadow-sm">
                <div className="flex items-center gap-3">
@@ -184,7 +216,6 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => 
              )}
           </div>
 
-          {/* MEMORIZAR IP */}
           <section className="bg-gray-50/50 border border-gray-100 p-4 rounded-3xl space-y-3">
              <div className="flex items-center justify-between px-1">
                 <label className="text-[9px] font-black uppercase tracking-widest text-gray-900 flex items-center gap-2">
@@ -210,7 +241,6 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => 
              </div>
           </section>
 
-          {/* SANDBOX IA */}
           <section className="space-y-2">
              <label className="text-[9px] font-black uppercase tracking-widest text-gray-400 flex items-center gap-2 px-1">
                <Sparkles size={14} className="text-red-700" /> Sandbox IA
@@ -239,7 +269,6 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => 
 
         </div>
 
-        {/* ACCIONES FINALES */}
         <div className="px-8 py-5 border-t border-gray-100 bg-gray-50/50 flex gap-3">
            <button 
              onClick={() => { if(confirm("¿Eliminar todos los datos de sesión?")) { localStorage.clear(); window.location.reload(); }}} 

@@ -10,9 +10,9 @@ interface State {
     error: Error | null;
 }
 
-// Fix: Explicitly define the base class with generic types and add override keywords to ensure 'this.props' is correctly typed
-export class ErrorBoundary extends Component<Props, State> {
-    public override state: State = {
+// Fixed: Explicitly extended React.Component and removed 'override' keywords to fix inheritance errors and missing 'this.props' reference.
+export class ErrorBoundary extends React.Component<Props, State> {
+    public state: State = {
         hasError: false,
         error: null
     };
@@ -21,11 +21,11 @@ export class ErrorBoundary extends Component<Props, State> {
         return { hasError: true, error };
     }
 
-    public override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
         console.error("Uncaught error:", error, errorInfo);
     }
 
-    public override render() {
+    public render() {
         if (this.state.hasError) {
             return (
                 <div className="min-h-screen bg-white flex items-center justify-center p-8 font-sans">

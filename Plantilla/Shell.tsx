@@ -1,5 +1,6 @@
+
 import React, { useState, useEffect, useCallback } from 'react';
-import { Beaker, HelpCircle, Table2, Microscope, BrainCircuit, BookOpen } from 'lucide-react';
+import { Beaker, HelpCircle, Table2, Microscope, BrainCircuit, BookOpen, Zap } from 'lucide-react';
 import { COLORS, validateKey } from './Parameters';
 import { Footer } from './Footer';
 import { Cookies } from './Cookies';
@@ -14,25 +15,29 @@ interface ShellProps {
   onDesafio?: () => void;
   onGuia?: () => void;
   userIp?: string | null;
+  apiKey: string;
+  onApiKeySave: (key: string) => void;
 }
 
-// Fix: Removed apiKey and onApiKeySave props as the API key is strictly managed via process.env.API_KEY
 export const Shell: React.FC<ShellProps> = ({ 
   children, 
   onCrear, 
   onMicro, 
   onDesafio,
   onGuia,
-  userIp 
+  userIp,
+  apiKey,
+  onApiKeySave
 }) => {
   const [showAjustes, setShowAjustes] = useState(false);
   const [showCookies, setShowCookies] = useState(false);
   const [showManual, setShowManual] = useState(false);
+  const [aiOnline, setAiOnline] = useState(false);
 
   const initializeSystem = useCallback(async () => {
-    // validateKey now automatically uses process.env.API_KEY
-    await validateKey();
-  }, []);
+    const ok = await validateKey(apiKey);
+    setAiOnline(ok);
+  }, [apiKey]);
 
   useEffect(() => {
     initializeSystem();
@@ -42,14 +47,18 @@ export const Shell: React.FC<ShellProps> = ({
     <div className={`min-h-screen ${COLORS.bg} font-sans flex flex-col p-4 md:p-8 animate-in fade-in duration-700`}>
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md mb-8 border-b border-gray-100 pb-6 pt-4 flex justify-between items-center px-2">
         <div className="flex items-center gap-4">
-          <div className="bg-red-700 p-3 rounded-2xl text-white shadow-lg shadow-red-700/20">
+          <div className="bg-red-700 p-3 rounded-2xl text-white shadow-lg shadow-red-700/20 relative">
             <Beaker size={32} />
+            <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white shadow-sm ${aiOnline ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} title={aiOnline ? 'AI ONLINE' : 'AI OFFLINE'}></div>
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tighter text-gray-900 flex items-center gap-2 uppercase">
               LABORATOR <span className="text-red-700">IA</span>
             </h1>
-            <p className="text-[9px] font-mono text-gray-400 uppercase tracking-[0.2em] font-black">Simulador Experimental by Tligent</p>
+            <p className="text-[9px] font-mono text-gray-400 uppercase tracking-[0.2em] font-black flex items-center gap-2">
+              Simulador Experimental by Tligent
+              {aiOnline && <span className="text-green-600 flex items-center gap-0.5"><Zap size={8} fill="currentColor"/> ONLINE</span>}
+            </p>
           </div>
         </div>
 
@@ -95,6 +104,8 @@ export const Shell: React.FC<ShellProps> = ({
         isOpen={showAjustes} 
         onClose={() => setShowAjustes(false)} 
         userIp={userIp || null} 
+        apiKey={apiKey}
+        onApiKeySave={onApiKeySave}
       />
       <Cookies isOpen={showCookies} onClose={() => setShowCookies(false)} />
       <Manual isOpen={showManual} onClose={() => setShowManual(false)} />
