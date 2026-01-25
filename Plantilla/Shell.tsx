@@ -15,19 +15,16 @@ interface ShellProps {
   onDesafio?: () => void;
   onGuia?: () => void;
   userIp?: string | null;
-  apiKey: string;
-  onApiKeySave: (key: string) => void;
 }
 
+// Fixed: Standardized system validation using the hard requirement process.env.API_KEY.
 export const Shell: React.FC<ShellProps> = ({ 
   children, 
   onCrear, 
   onMicro, 
   onDesafio,
   onGuia,
-  userIp,
-  apiKey,
-  onApiKeySave
+  userIp
 }) => {
   const [showAjustes, setShowAjustes] = useState(false);
   const [showCookies, setShowCookies] = useState(false);
@@ -35,9 +32,10 @@ export const Shell: React.FC<ShellProps> = ({
   const [aiOnline, setAiOnline] = useState(false);
 
   const initializeSystem = useCallback(async () => {
-    const ok = await validateKey(apiKey);
+    // Standardizing system validation using the hard requirement process.env.API_KEY.
+    const ok = await validateKey();
     setAiOnline(ok);
-  }, [apiKey]);
+  }, []);
 
   useEffect(() => {
     initializeSystem();
@@ -49,7 +47,7 @@ export const Shell: React.FC<ShellProps> = ({
         <div className="flex items-center gap-4">
           <div className="bg-red-700 p-3 rounded-2xl text-white shadow-lg shadow-red-700/20 relative">
             <Beaker size={32} />
-            <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white shadow-sm ${aiOnline ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} title={aiOnline ? 'AI ONLINE' : 'AI OFFLINE'}></div>
+            <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white shadow-sm ${aiOnline ? 'bg-red-600 animate-pulse' : 'bg-red-900'}`} title={aiOnline ? 'AI ONLINE' : 'AI OFFLINE'}></div>
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tighter text-gray-900 flex items-center gap-2 uppercase">
@@ -57,7 +55,7 @@ export const Shell: React.FC<ShellProps> = ({
             </h1>
             <p className="text-[9px] font-mono text-gray-400 uppercase tracking-[0.2em] font-black flex items-center gap-2">
               Simulador Experimental by Tligent
-              {aiOnline && <span className="text-green-600 flex items-center gap-0.5"><Zap size={8} fill="currentColor"/> ONLINE</span>}
+              {aiOnline && <span className="text-red-700 flex items-center gap-0.5"><Zap size={8} fill="currentColor"/> ONLINE</span>}
             </p>
           </div>
         </div>
@@ -65,19 +63,19 @@ export const Shell: React.FC<ShellProps> = ({
         <div className="flex items-center gap-3">
           <button 
             onClick={onCrear}
-            className="flex items-center gap-2 bg-white border border-green-200 text-green-700 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-green-50 transition-all active:scale-95"
+            className="flex items-center gap-2 bg-white border border-gray-200 text-gray-900 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:border-red-700 hover:text-red-700 transition-all active:scale-95"
           >
             <Table2 size={16} /> Crear
           </button>
           <button 
             onClick={onMicro}
-            className="flex items-center gap-2 bg-white border border-teal-200 text-teal-700 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-teal-50 transition-all active:scale-95"
+            className="flex items-center gap-2 bg-white border border-gray-200 text-gray-900 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:border-red-700 hover:text-red-700 transition-all active:scale-95"
           >
             <Microscope size={16} /> Micro
           </button>
           <button 
             onClick={onDesafio}
-            className="flex items-center gap-2 bg-white border border-purple-200 text-purple-700 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-purple-50 transition-all active:scale-95"
+            className="flex items-center gap-2 bg-white border border-gray-200 text-gray-900 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:border-red-700 hover:text-red-700 transition-all active:scale-95"
           >
             <BrainCircuit size={16} /> Desafío
           </button>
@@ -104,8 +102,6 @@ export const Shell: React.FC<ShellProps> = ({
         isOpen={showAjustes} 
         onClose={() => setShowAjustes(false)} 
         userIp={userIp || null} 
-        apiKey={apiKey}
-        onApiKeySave={onApiKeySave}
       />
       <Cookies isOpen={showCookies} onClose={() => setShowCookies(false)} />
       <Manual isOpen={showManual} onClose={() => setShowManual(false)} />

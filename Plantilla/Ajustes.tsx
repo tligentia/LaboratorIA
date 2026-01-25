@@ -8,15 +8,14 @@ interface AjustesProps {
   isOpen: boolean;
   onClose: () => void;
   userIp: string | null;
-  apiKey: string;
-  onApiKeySave: (key: string) => void;
 }
 
-export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKey, onApiKeySave }) => {
+export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => {
   const [showObfuscator, setShowObfuscator] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [isValidating, setIsValidating] = useState(false);
   const [showKey, setShowKey] = useState(false);
+  const [localKey, setLocalKey] = useState(localStorage.getItem('app_apikey') || '');
   
   // AI Sandbox states
   const [aiQuestion, setAiQuestion] = useState('');
@@ -63,9 +62,10 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKe
     }
   };
 
-  const handleConfigCheck = async (keyToValidate?: string) => {
+  const handleConfigCheck = async () => {
     setIsValidating(true);
-    const ok = await validateKey(keyToValidate || apiKey);
+    // Nota: Aunque usemos process.env.API_KEY en Parameters.ts, permitimos validación visual del estado aquí.
+    const ok = await validateKey();
     setStatus(ok ? 'success' : 'error');
     if (ok) await loadModels();
     setIsValidating(false);
@@ -74,10 +74,12 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKe
   const handleKeyChange = (val: string) => {
     const shortcut = getShortcutKey(val);
     if (shortcut) {
-      onApiKeySave(shortcut);
-      handleConfigCheck(shortcut);
+      setLocalKey(shortcut);
+      localStorage.setItem('app_apikey', shortcut);
+      handleConfigCheck();
     } else {
-      onApiKeySave(val);
+      setLocalKey(val);
+      localStorage.setItem('app_apikey', val);
     }
     setStatus('idle');
   };
@@ -108,7 +110,7 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKe
     if (!aiQuestion.trim() || isAsking) return;
     setIsAsking(true);
     try {
-      const res = await askGemini(aiQuestion, selectedModel, apiKey);
+      const res = await askGemini(aiQuestion, selectedModel);
       setAiAnswer(res);
     } catch (e: any) {
       setAiAnswer(`System Error: ${e.message}`);
@@ -143,28 +145,26 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKe
               <label className="text-[10px] font-black uppercase tracking-widest text-gray-900 flex items-center gap-2 px-1">
                 <Key size={14} className="text-red-700" /> Gemini API Key
               </label>
-              <div className="relative group/key">
+              <div className="relative group">
                 <input 
                   type={showKey ? "text" : "password"}
-                  value={apiKey}
+                  value={localKey}
                   onChange={(e) => handleKeyChange(e.target.value)}
-                  placeholder="Introduzca clave o atajo (ok/cv)..."
-                  className="w-full bg-white border border-gray-200 p-3 pr-20 rounded-2xl text-xs font-mono focus:ring-2 focus:ring-gray-900 outline-none transition-all"
+                  placeholder="Clave o atajo (ok/cv)..."
+                  className="w-full bg-white border border-gray-200 p-3 pr-20 rounded-2xl text-xs font-mono focus:ring-2 focus:ring-gray-900 outline-none transition-all shadow-sm"
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
                   <button 
-                    type="button"
                     onClick={() => setShowKey(!showKey)}
-                    className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-900 transition-all"
-                    title={showKey ? "Ocultar Clave" : "Mostrar Clave"}
+                    className="p-1 hover:text-red-700 text-gray-300 transition-colors"
+                    title={showKey ? "Ocultar" : "Mostrar"}
                   >
-                    {showKey ? <EyeOff size={14} /> : <Eye size={14} />}
+                    {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
-                  <div className="text-gray-300 border-l border-gray-100 pl-2">
-                     {status === 'success' ? <Zap size={14} className="text-green-500" fill="currentColor" /> : <ShieldCheck size={14} />}
-                  </div>
+                  <div className={`w-2 h-2 rounded-full ${status === 'success' ? 'bg-green-500' : status === 'error' ? 'bg-red-500' : 'bg-gray-200'}`}></div>
                 </div>
               </div>
+              <p className="text-[8px] text-gray-400 px-2 uppercase font-bold tracking-tight">Utilice los atajos maestros para sincronización corporativa.</p>
             </div>
             
             <div className="space-y-2">
@@ -200,9 +200,10 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKe
                <div className="flex items-center gap-3">
                  <div className={`w-2.5 h-2.5 rounded-full ${status === 'success' ? 'bg-green-500 animate-pulse' : status === 'error' ? 'bg-red-500' : 'bg-gray-200'}`}></div>
                  <span className="text-[9px] font-black text-gray-900 uppercase tracking-widest">
-                   {status === 'success' ? 'SYNC OK' : status === 'error' ? 'SYSTEM ERROR' : 'IDLE'}
+                   {status === 'success' ? 'MOTOR LISTO' : status === 'error' ? 'FALLO MOTOR' : 'ESPERANDO'}
                  </span>
                </div>
+               {/* Fixed: Line 205 error by using state variable 'isValidating' instead of setter 'setIsValidating' */}
                <button onClick={() => handleConfigCheck()} disabled={isValidating} className="text-gray-400 hover:text-red-700 transition-all active:rotate-180">
                  {isValidating ? <Loader2 size={14} className="animate-spin" /> : <RefreshCcw size={14} />}
                </button>
@@ -222,8 +223,8 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKe
                   <Globe size={14} className="text-red-700" /> Memorizar IP
                 </label>
                 {isCurrentIpMemorized && (
-                  <span className="text-[8px] font-black uppercase text-green-600 flex items-center gap-1 bg-green-50 px-2 py-0.5 rounded-full border border-green-100">
-                    <Zap size={10} fill="currentColor" /> Memorizada
+                  <span className="text-[8px] font-black uppercase text-gray-900 flex items-center gap-1 bg-gray-100 px-2 py-0.5 rounded-full border border-gray-200">
+                    <Zap size={10} fill="currentColor" className="text-red-700" /> Memorizada
                   </span>
                 )}
              </div>

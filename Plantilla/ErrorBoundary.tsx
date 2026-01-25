@@ -1,3 +1,4 @@
+
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 
@@ -10,12 +11,15 @@ interface State {
     error: Error | null;
 }
 
-// Fixed: Explicitly extended React.Component and removed 'override' keywords to fix inheritance errors and missing 'this.props' reference.
-export class ErrorBoundary extends React.Component<Props, State> {
-    public state: State = {
-        hasError: false,
-        error: null
-    };
+// Fixed: Explicitly extended Component and added constructor to resolve missing 'this.props' reference in TypeScript environments.
+export class ErrorBoundary extends Component<Props, State> {
+    constructor(props: Props) {
+        super(props);
+        this.state = {
+            hasError: false,
+            error: null
+        };
+    }
 
     public static getDerivedStateFromError(error: Error): State {
         return { hasError: true, error };

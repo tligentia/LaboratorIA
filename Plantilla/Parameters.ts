@@ -56,9 +56,9 @@ export const getShortcutKey = (key: string): string | null => {
   return null;
 };
 
-// @google/genai Coding Guidelines: Initialization must strictly use { apiKey: process.env.API_KEY } directly.
-export const validateKey = async (overrideKey?: string): Promise<boolean> => {
-  const apiKey = overrideKey || process.env.API_KEY;
+// Fixed: Strictly using process.env.API_KEY directly as per @google/genai Coding Guidelines.
+export const validateKey = async (): Promise<boolean> => {
+  const apiKey = process.env.API_KEY;
   if (!apiKey) return false;
 
   try {
@@ -74,8 +74,9 @@ export const validateKey = async (overrideKey?: string): Promise<boolean> => {
   }
 };
 
-export const askGemini = async (prompt: string, modelOverride?: string, overrideKey?: string): Promise<string> => {
-  const apiKey = overrideKey || process.env.API_KEY;
+// Fixed: Strictly using process.env.API_KEY directly and creating a new instance before call as per @google/genai Coding Guidelines.
+export const askGemini = async (prompt: string, modelOverride?: string): Promise<string> => {
+  const apiKey = process.env.API_KEY;
   if (!apiKey) return "ERROR: API Key no configurada.";
 
   const ai = new GoogleGenAI({ apiKey });
@@ -89,7 +90,7 @@ export const askGemini = async (prompt: string, modelOverride?: string, override
     return response.text || "No response received.";
   } catch (e: any) {
     console.error("SISTEMA: Error en comunicación IA", e);
-    throw e; // Lanza el error para que App.tsx lo maneje (429, etc)
+    throw e;
   }
 };
 

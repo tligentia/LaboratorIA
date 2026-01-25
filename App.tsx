@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Beaker, Flame, Thermometer, Activity, Trash2, RefreshCw, AlertTriangle, X, Snowflake, Loader2, Atom, Table2, Zap, Info, Settings2, Eye, EyeOff, XCircle, Search, Skull, Zap as ZapIcon, Microscope, Dna, FlaskConical, FileCode, Copy, Check, Key } from 'lucide-react';
+import { Beaker, Flame, Thermometer, Activity, Trash2, RefreshCw, AlertTriangle, X, Snowflake, Loader2, Atom, Table2, Zap, Info, Settings2, Eye, EyeOff, XCircle, Search, Skull, Zap as ZapIcon, Microscope, Dna, FlaskConical, FileCode, Copy, Check, Key, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { GoogleGenAI } from "@google/genai";
 import { Shell } from './Plantilla/Shell';
 import { Security } from './Plantilla/Seguridad';
@@ -50,8 +50,6 @@ const INITIAL_CHEMICALS = [
   { id: 'c2h5oh', name: 'Etanol', formula: 'C₂H₅OH', type: 'solvent', ph: 7.3, color: 'rgba(200, 200, 200, 0.1)', density: 0.79, tempChange: -2, reactivity: 1, danger: 2, desc: "Alcohol volátil e inflamable." },
   { id: 'ch3oh', name: 'Metanol', formula: 'CH₃OH', type: 'solvent', ph: 7.0, color: 'rgba(255, 255, 255, 0.05)', density: 0.79, tempChange: -2, reactivity: 1, danger: 3, desc: "Alcohol tóxico e inflamable." },
   { id: 'acetone', name: 'Acetona', formula: 'C₃H₆O', type: 'solvent', ph: 7.0, color: 'rgba(255, 255, 255, 0.1)', density: 0.78, tempChange: -3, reactivity: 1, danger: 2, desc: "Disolvente orgánico común." },
-  { id: 'c6h6', name: 'Benceno', formula: 'C₆H₆', type: 'solvent', ph: 7.0, color: 'rgba(200, 200, 255, 0.05)', density: 0.87, tempChange: 0, reactivity: 2, danger: 4, desc: "Solvente cancerígeno, aroma dulce." },
-  { id: 'glycerin', name: 'Glicerina', formula: 'C₃H₈O₃', type: 'organic', ph: 7.0, color: 'rgba(255, 255, 255, 0.5)', density: 1.26, tempChange: 0, reactivity: 1, danger: 0, desc: "Líquido viscoso dulce." },
   { id: 'c6h12o6', name: 'Glucosa', formula: 'C₆H₁₂O₆', type: 'organic', ph: 7.0, color: 'rgba(255, 255, 240, 0.6)', density: 1.54, tempChange: 0, reactivity: 1, danger: 0, desc: "Azúcar simple." },
   { id: 'c12h22o11', name: 'Sacarosa', formula: 'C₁₂H₂₂O₁₁', type: 'organic', ph: 7.0, color: 'rgba(255, 255, 255, 0.9)', density: 1.59, tempChange: 0, reactivity: 1, danger: 0, desc: "Azúcar común." },
 
@@ -61,27 +59,25 @@ const INITIAL_CHEMICALS = [
   { id: 'cu', name: 'Cobre (Virutas)', formula: 'Cu', type: 'metal', ph: 7.0, color: 'rgba(184, 115, 51, 1)', density: 8.96, tempChange: 0, reactivity: 1, danger: 0, desc: "Metal conductor rojizo." },
   { id: 'fe', name: 'Hierro (Limaduras)', formula: 'Fe', type: 'metal', ph: 7.0, color: 'rgba(50, 50, 50, 1)', density: 7.87, tempChange: 0, reactivity: 2, danger: 0, desc: "Metal ferromagnético." },
   { id: 'al', name: 'Aluminio (Papel)', formula: 'Al', type: 'metal', ph: 7.0, color: 'rgba(220, 220, 225, 1)', density: 2.70, tempChange: 0, reactivity: 2, danger: 0, desc: "Metal ligero reactivo." },
-  { id: 'i2', name: 'Yodo (Cristales)', formula: 'I₂', type: 'halogen', ph: 5.5, color: 'rgba(75, 0, 130, 0.9)', density: 4.93, tempChange: 0, reactivity: 2, danger: 2, desc: "Sólido violeta oscuro, sublima." },
+  { id: 'i2', name: 'Yodo (Cristales)', formula: 'I₂', type: 'halogen', ph: 5.5, color: 'rgba(75, 0, 130, 0.9)', density: 4.93, tempChange: 0, reactivity: 2, danger: 2, desc: "Sólido violeta oscuro, presumiblemente sublima." },
   { id: 's8', name: 'Azufre (Polvo)', formula: 'S₈', type: 'non-metal', ph: 7.0, color: 'rgba(255, 255, 0, 0.9)', density: 2.07, tempChange: 0, reactivity: 1, danger: 1, desc: "Polvo amarillo característico." },
 
   // --- Indicadores ---
   { id: 'phen', name: 'Fenolftaleína', formula: 'C₂₀H₁₄O₄', type: 'indicator', ph: 7.0, color: 'rgba(255, 192, 203, 0.2)', density: 1.28, tempChange: 0, reactivity: 0, danger: 0, desc: "Incoloro en ácido, rosa en base." },
-  { id: 'meto', name: 'Naranja de Metilo', formula: 'C₁₄H₁₄N₃NaO₃S', type: 'indicator', ph: 7.0, color: 'rgba(255, 165, 0, 0.5)', density: 1.00, tempChange: 0, reactivity: 0, danger: 0, desc: "Rojo en ácido, naranja/amarillo en base." },
-  { id: 'brot', name: 'Azul de Bromotimol', formula: 'C₂₇H₂₈Br₂O₅S', type: 'indicator', ph: 7.0, color: 'rgba(0, 0, 255, 0.3)', density: 1.00, tempChange: 0, reactivity: 0, danger: 0, desc: "Amarillo en ácido, azul en base." },
   { id: 'univ', name: 'Indicador Universal', formula: 'Mix', type: 'indicator', ph: 7.0, color: 'rgba(0, 255, 0, 0.3)', density: 1.00, tempChange: 0, reactivity: 0, danger: 1, desc: "Cambia de espectro según pH." },
 ];
 
 const FAMILY_COLORS: Record<string, string> = {
-  "alkali": "bg-red-100 border-red-200 text-red-900 hover:bg-red-200",
-  "alkaline-earth": "bg-orange-100 border-orange-200 text-orange-900 hover:bg-orange-200",
-  "transition-metal": "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200",
+  "alkali": "bg-red-50 border-red-200 text-red-900 hover:bg-red-100",
+  "alkaline-earth": "bg-gray-100 border-gray-200 text-gray-900 hover:bg-gray-200",
+  "transition-metal": "bg-gray-50 border-gray-100 text-gray-500 hover:bg-gray-100",
   "post-transition": "bg-gray-200 border-gray-300 text-gray-800 hover:bg-gray-300",
-  "metalloid": "bg-emerald-100 border-emerald-200 text-emerald-900 hover:bg-emerald-200",
-  "non-metal": "bg-green-100 border-green-200 text-green-900 hover:bg-green-200",
-  "halogen": "bg-yellow-100 border-yellow-200 text-yellow-900 hover:bg-yellow-200",
-  "noble-gas": "bg-indigo-100 border-indigo-200 text-indigo-900 hover:bg-indigo-200",
-  "lanthanide": "bg-pink-50 border-pink-200 text-pink-900 hover:bg-pink-100",
-  "actinide": "bg-purple-50 border-purple-200 text-purple-900 hover:bg-purple-100",
+  "metalloid": "bg-red-100 border-red-300 text-red-900 hover:bg-red-200",
+  "non-metal": "bg-gray-50 border-gray-200 text-gray-900 hover:bg-gray-100",
+  "halogen": "bg-red-200 border-red-400 text-red-950 hover:bg-red-300",
+  "noble-gas": "bg-gray-900 border-black text-white hover:bg-black",
+  "lanthanide": "bg-gray-50 border-gray-100 text-gray-400 hover:bg-gray-100",
+  "actinide": "bg-red-900 border-red-950 text-white hover:bg-red-950",
   "unknown": "bg-gray-50 border-gray-100 text-gray-400"
 };
 
@@ -111,8 +107,8 @@ Usa el SDK oficial. Crea una función central \`callGeminiIA(mode, data)\` que m
 *   **Modo 'synthesis' (Tabla Periódica):**
     *   UI: Renderiza una Tabla Periódica interactiva (Grid CSS). Al hacer clic en elementos, se añaden a un buffer ("Cámara de Síntesis").
     *   Acción: Botón "Sintetizar" envía la fórmula (ej: "H 2 O 1") a Gemini.
-    *   Prompt: "Crea un compuesto químico virtual basado en [formula]. Deduce propiedades."
-    *   Output JSON: \`{ id, name, formula, type, ph, color, density, reactivity, danger, desc }\`.
+    *   Prompt: "Crea un compuesto químico virtual estable basado en [formula]. Deduce propiedades."
+    *   Output JSON: \`{ id, name, formula, type, ph, color, density, reactivity, danger, desc, stability_note, is_viable: boolean }\`.
     *   Resultado: El nuevo compuesto se añade al inventario del usuario en tiempo real.
 *   **Modo 'prediction' (Predicción):**
     *   Antes de añadir un químico, predice si explotará o cambiará el color drásticamente.
@@ -123,8 +119,12 @@ Usa el SDK oficial. Crea una función central \`callGeminiIA(mode, data)\` que m
 *   **Animaciones:** Usa \`animate-in fade-in zoom-in slide-in-from-bottom\` para todos los modales y notificaciones.
 *   **Iconografía:** Librería \`lucide-react\` obligatoria para todo.
 
-### 4. SALIDA ESPERADA
-Genera el código completo de \`App.tsx\` que integre todas estas funcionalidades, asumiendo que los componentes de \`/Plantilla\` ya existen (puedes importarlos). El código debe ser robusto, tipado (Interfaces TS) y listo para producción.`;
+### 4. REQUISITOS TÉCNICOS DE SALIDA
+- Proporciona el código fuente íntegro en un bloque de código único y funcional para React (Vite + TS).
+- Implementa la lógica de simulación química (cálculos de pH dinámico, variaciones de temperatura y gestión de volumen) de forma robusta.
+- Incluye la gestión de estados avanzada y el manejo de excepciones para la API de Gemini (especialmente errores 429).
+- Asegura que el diseño sea minimalista y responsivo, respetando estrictamente la paleta de colores: fondo blanco, textos negros y acentos en rojo científico.
+- Estructura el código para ser modular, altamente legible y listo para despliegue en producción.`;
 
 // --- DATA GENERATOR FOR 118 ELEMENTS ---
 const RAW_ELEMENTS = [
@@ -178,7 +178,6 @@ const ELEMENTS_DATA: Element[] = RAW_ELEMENTS.map((raw, index) => {
 export default function App() {
   const [isAuth, setIsAuth] = useState(false);
   const [userIp, setUserIp] = useState<string | null>(null);
-  const [apiKey, setApiKey] = useState(localStorage.getItem('app_apikey') || '');
 
   const [inventory, setInventory] = useState(INITIAL_CHEMICALS);
   const [beakerContents, setBeakerContents] = useState<any[]>([]);
@@ -199,6 +198,7 @@ export default function App() {
   
   const [quizData, setQuizData] = useState<any>(null);
   const [microscopeData, setMicroscopeData] = useState<any>(null);
+  const [previewCompound, setPreviewCompound] = useState<any>(null);
   const [quizAnswered, setQuizAnswered] = useState<number | null>(null);
   const [hoveredElement, setHoveredElement] = useState<Element | null>(null);
   const [composition, setComposition] = useState<Record<string, number>>({});
@@ -232,11 +232,6 @@ export default function App() {
     setIsAuth(true);
   };
 
-  const handleApiKeySave = (key: string) => {
-    localStorage.setItem('app_apikey', key);
-    setApiKey(key);
-  };
-
   const handleCopyPrompt = () => {
     navigator.clipboard.writeText(PROMPT_TEXT).then(() => {
       setCopiedPrompt(true);
@@ -245,11 +240,10 @@ export default function App() {
   };
 
   const openKeySelector = async () => {
-    // If the window.aistudio helper exists, use it.
     if (window.aistudio?.openSelectKey) {
       await window.aistudio.openSelectKey();
       setQuotaExhausted(false);
-      setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: "CLAVE ACTUALIZADA: Se ha cambiado el origen de la API Key.", type: 'info' }]);
+      setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: "MODO SELECCIÓN: Se ha invocado el diálogo de API Key oficial.", type: 'info' }]);
     }
   };
 
@@ -260,6 +254,7 @@ export default function App() {
     
     if (mode === 'quiz') { setShowQuizModal(true); setQuizData(null); setQuizAnswered(null); }
     if (mode === 'microscope') { setShowMicroscopeModal(true); setMicroscopeData(null); }
+    if (mode === 'synthesis') { setPreviewCompound(null); }
 
     try {
       const contentsList = beakerContents.map(c => c.chem.name).join(', ') || "Vaso vacío";
@@ -272,14 +267,12 @@ export default function App() {
         prompt = `Actúa como un microscopio electrónico. Describe molecularmente una mezcla de ${contentsList} a ${temperature.toFixed(1)}°C y pH ${ph.toFixed(1)}. Responde en JSON: {title, visual_description, main_species: ["especie1", "especie2"], molecular_activity}`;
       } else if (mode === 'synthesis') {
         model = 'gemini-3-pro-preview';
-        prompt = `Genera un compuesto químico virtual estable correspondiente al identificador "${extraData}" (fórmula o nombre). Responde en JSON: {id, name, formula, type, ph, color(rgba), density, tempChange, reactivity(1-3), danger(1-3), desc}`;
+        prompt = `Genera un compuesto químico virtual correspondiente al identificador "${extraData}" (fórmula o nombre). Evalúa su estabilidad y viabilidad química real. Responde en JSON: {id, name, formula, type, ph, color(rgba), density, tempChange, reactivity(1-3), danger(1-3), desc, stability_note, is_viable: boolean}`;
       } else if (mode === 'quiz') {
         prompt = `Genera una pregunta de selección múltiple sobre química relacionada con estos reactivos: ${contentsList}. Responde en JSON: {question, options: [4 strings], correct_index: number, explanation}`;
       }
 
-      // Priority: local apiKey if set, otherwise global process.env.API_KEY
-      const currentKey = apiKey || process.env.API_KEY;
-      const ai = new GoogleGenAI({ apiKey: currentKey });
+      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
       const response = await ai.models.generateContent({
         model: model,
         contents: prompt,
@@ -289,11 +282,7 @@ export default function App() {
       const parsed = JSON.parse(response.text || '{}');
       
       if (mode === 'synthesis') {
-        setInventory(prev => [parsed, ...prev]);
-        setShowTableModal(false);
-        setComposition({});
-        setManualCompoundName("");
-        setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: `SÍNTESIS: ${parsed.name} (${parsed.formula}) creado correctamente.`, type: 'info' }]);
+        setPreviewCompound(parsed);
       } else if (mode === 'quiz') {
         setQuizData(parsed);
       } else if (mode === 'microscope') {
@@ -308,13 +297,18 @@ export default function App() {
       }
     } catch (e: any) {
       console.error(e);
-      const isQuotaError = e.message?.includes('429') || e.message?.toLowerCase().includes('quota') || e.message?.toLowerCase().includes('resource_exhausted');
+      const errorMessage = e.message || "";
+      const isQuotaError = errorMessage.includes('429') || errorMessage.toLowerCase().includes('quota') || errorMessage.toLowerCase().includes('resource_exhausted');
+      const isNotFoundError = errorMessage.includes('Requested entity was not found.');
       
-      if (isQuotaError) {
+      if (isQuotaError || isNotFoundError) {
         setQuotaExhausted(true);
-        setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: "ALERTA: Cuota de IA agotada. Selecciona una clave personal para continuar.", type: 'reaction' }]);
+        if (isNotFoundError && window.aistudio?.openSelectKey) {
+            window.aistudio.openSelectKey();
+        }
+        setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: "ALERTA: Error de acceso o cuota agotada en motor IA.", type: 'reaction' }]);
       } else {
-        setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: `ERROR: ${e.message || "Fallo en la comunicación."}`, type: 'reaction' }]);
+        setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: `ERROR CRÍTICO: ${e.message || "Fallo en la comunicación con el motor IA."}`, type: 'reaction' }]);
       }
       
       if (mode === 'microscope') setShowMicroscopeModal(false);
@@ -336,6 +330,16 @@ export default function App() {
     setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: `Añadido ${addedVol}ml de ${chem.name}`, type: 'info' }]);
   };
 
+  const confirmSynthesis = () => {
+    if (!previewCompound) return;
+    setInventory(prev => [previewCompound, ...prev]);
+    setShowTableModal(false);
+    setComposition({});
+    setManualCompoundName("");
+    setReactionLog(prev => [...prev, { time: new Date().toLocaleTimeString(), text: `SÍNTESIS: ${previewCompound.name} (${previewCompound.formula}) creado correctamente.`, type: 'info' }]);
+    setPreviewCompound(null);
+  };
+
   const resetLab = () => {
     setBeakerContents([]); setPh(7.0); setTemperature(21.0); setTotalVolume(0); setIsExploded(false);
     setReactionLog([{ time: new Date().toLocaleTimeString(), text: "Sistema reiniciado.", type: 'info' }]);
@@ -344,7 +348,7 @@ export default function App() {
   if (!isAuth) return <Security onLogin={handleLogin} />;
 
   return (
-    <Shell onCrear={() => setShowTableModal(true)} onMicro={() => callGeminiIA('microscope')} onDesafio={() => callGeminiIA('quiz')} userIp={userIp} apiKey={apiKey} onApiKeySave={handleApiKeySave}>
+    <Shell onCrear={() => { setShowTableModal(true); setPreviewCompound(null); }} onMicro={() => callGeminiIA('microscope')} onDesafio={() => callGeminiIA('quiz')} userIp={userIp}>
       <div className="flex w-full h-[calc(100vh-180px)] gap-6 animate-in fade-in duration-700">
         
         <aside className="w-80 bg-white border border-gray-200 rounded-3xl flex flex-col overflow-hidden shadow-sm">
@@ -370,7 +374,7 @@ export default function App() {
               </div>
             )}
             {predictionMode && !quotaExhausted && (
-              <div className="bg-red-50 text-red-700 p-2 rounded-lg text-[9px] font-black text-center uppercase tracking-wider animate-in fade-in slide-in-from-top-1">Modo Predicción Activo</div>
+              <div className="bg-gray-900 text-white p-2 rounded-lg text-[9px] font-black text-center uppercase tracking-wider animate-in fade-in slide-in-from-top-1">Modo Predicción Activo</div>
             )}
           </div>
 
@@ -381,8 +385,8 @@ export default function App() {
                   <p className="text-sm font-black text-gray-900 group-hover:text-red-700 uppercase">{chem.name}</p>
                   <div className="flex items-center gap-2">
                      <p className="text-[9px] font-mono text-gray-400">{chem.formula}</p>
-                     {chem.danger > 1 && <span className="text-[8px] flex items-center text-red-600 bg-red-50 px-1 rounded" title="Peligroso"><Skull size={8} className="mr-0.5" />{chem.danger}</span>}
-                     {chem.reactivity > 1 && <span className="text-[8px] flex items-center text-yellow-600 bg-yellow-50 px-1 rounded" title="Reactivo"><ZapIcon size={8} className="mr-0.5" />{chem.reactivity}</span>}
+                     {chem.danger > 1 && <span className="text-[8px] flex items-center text-red-700 bg-red-50 px-1 rounded font-black" title="Peligroso"><Skull size={8} className="mr-0.5" />{chem.danger}</span>}
+                     {chem.reactivity > 1 && <span className="text-[8px] flex items-center text-gray-900 bg-gray-100 px-1 rounded font-black" title="Reactivo"><ZapIcon size={8} className="mr-0.5" />{chem.reactivity}</span>}
                   </div>
                 </div>
                 <div className="w-2 h-8 rounded-full" style={{ backgroundColor: chem.color }} />
@@ -403,15 +407,15 @@ export default function App() {
 
           <div className="w-72 h-96 border-4 border-gray-300 border-t-0 rounded-b-[4rem] relative overflow-hidden bg-white/40 backdrop-blur-sm shadow-2xl shrink-0">
             <div className="absolute bottom-0 w-full bg-red-700/10 transition-all duration-700" style={{ height: `${(totalVolume/500)*100}%` }} />
-            {isSpinning && <div className="absolute inset-0 bg-white/10 animate-pulse" />}
+            {isSpinning && <div className="absolute inset-0 bg-gray-900/5 animate-pulse" />}
           </div>
           
           <div className="flex gap-4 z-10">
-            <button onClick={() => setTemperature(t => t - 10)} className="p-4 bg-cyan-50 border border-cyan-100 rounded-2xl text-cyan-500 hover:bg-cyan-100 hover:text-cyan-700 shadow-sm transition-all active:scale-95"><Snowflake size={24} /></button>
-            <button onClick={() => { setIsSpinning(true); setTimeout(()=> setIsSpinning(false), 1000)}} className="p-4 bg-violet-50 border border-violet-100 rounded-2xl text-violet-500 hover:bg-violet-100 hover:text-violet-700 shadow-sm transition-all active:scale-95"><RefreshCw size={24} className={isSpinning ? 'animate-spin' : ''} /></button>
-            <button onClick={() => setTemperature(t => t + 10)} className="p-4 bg-orange-50 border border-orange-100 rounded-2xl text-orange-500 hover:bg-orange-100 hover:text-orange-700 shadow-sm transition-all active:scale-95"><Flame size={24} /></button>
-            <button onClick={() => setShowPromptModal(true)} className="p-4 bg-indigo-50 border border-indigo-100 rounded-2xl text-indigo-500 hover:bg-indigo-100 hover:text-indigo-700 shadow-sm transition-all active:scale-95"><FileCode size={24} /></button>
-            <button onClick={resetLab} className="p-4 bg-gray-50 border border-gray-200 rounded-2xl text-gray-400 hover:bg-red-50 hover:text-red-600 shadow-sm transition-all active:scale-95"><Trash2 size={24} /></button>
+            <button onClick={() => setTemperature(t => t - 10)} className="p-4 bg-white border border-gray-200 rounded-2xl text-gray-400 hover:text-red-700 shadow-sm transition-all active:scale-95"><Snowflake size={24} /></button>
+            <button onClick={() => { setIsSpinning(true); setTimeout(()=> setIsSpinning(false), 1000)}} className="p-4 bg-white border border-gray-200 rounded-2xl text-gray-400 hover:text-red-700 shadow-sm transition-all active:scale-95"><RefreshCw size={24} className={isSpinning ? 'animate-spin' : ''} /></button>
+            <button onClick={() => setTemperature(t => t + 10)} className="p-4 bg-white border border-gray-200 rounded-2xl text-gray-400 hover:text-red-700 shadow-sm transition-all active:scale-95"><Flame size={24} /></button>
+            <button onClick={() => setShowPromptModal(true)} className="p-4 bg-white border border-gray-200 rounded-2xl text-gray-400 hover:text-red-700 shadow-sm transition-all active:scale-95"><FileCode size={24} /></button>
+            <button onClick={resetLab} className="p-4 bg-white border border-gray-200 rounded-2xl text-gray-400 hover:bg-red-700 hover:text-white shadow-sm transition-all active:scale-95"><Trash2 size={24} /></button>
           </div>
         </section>
 
@@ -421,11 +425,11 @@ export default function App() {
             <div className="grid grid-cols-2 gap-2">
               <div className="bg-gray-50 p-3 rounded-2xl border border-gray-100 text-center">
                 <p className="text-[8px] font-black uppercase text-gray-400">Temp</p>
-                <p className="text-xl font-mono font-black">{temperature.toFixed(1)}°C</p>
+                <p className="text-xl font-mono font-black text-gray-900">{temperature.toFixed(1)}°C</p>
               </div>
               <div className="bg-gray-50 p-3 rounded-2xl border border-gray-100 text-center">
                 <p className="text-[8px] font-black uppercase text-gray-400">pH</p>
-                <p className="text-xl font-mono font-black">{ph.toFixed(1)}</p>
+                <p className="text-xl font-mono font-black text-red-700">{ph.toFixed(1)}</p>
               </div>
             </div>
           </div>
@@ -433,7 +437,7 @@ export default function App() {
             <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-4">Bitácora</h3>
             <div className="flex-1 overflow-y-auto space-y-2 font-mono text-[9px] custom-scrollbar" ref={scrollRef}>
               {reactionLog.map((log, i) => (
-                <div key={i} className={`p-2 rounded-lg border-l-2 ${log.type === 'reaction' ? 'bg-red-50 border-red-700 text-red-700' : 'border-gray-100 text-gray-400'}`}>
+                <div key={i} className={`p-2 rounded-lg border-l-2 ${log.type === 'reaction' ? 'bg-red-50 border-red-700 text-red-700' : 'bg-gray-50 border-gray-200 text-gray-400'}`}>
                   {log.text}
                 </div>
               ))}
@@ -445,17 +449,17 @@ export default function App() {
       {showPromptModal && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-md animate-in fade-in">
           <div className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col border border-gray-100">
-            <div className="p-8 border-b border-indigo-100 flex justify-between items-center bg-indigo-50/50">
+            <div className="p-8 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
               <div className="flex items-center gap-4">
-                 <div className="p-3 bg-indigo-100 text-indigo-700 rounded-2xl"><FileCode size={28} /></div>
+                 <div className="p-3 bg-gray-900 text-white rounded-2xl"><FileCode size={28} /></div>
                  <div>
                     <h3 className="text-xl font-black text-gray-900 uppercase tracking-tighter">Generador de Prompt</h3>
                     <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Configuración Molecular</p>
                  </div>
               </div>
               <div className="flex items-center gap-8">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://laboratoria.tligent.com/" alt="QR Code" className="w-32 h-32 rounded-2xl border-4 border-white shadow-xl bg-white" />
-                <button onClick={() => setShowPromptModal(false)} className="text-gray-400 hover:text-indigo-700 transition-colors"><X size={32}/></button>
+                <img src={`https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(window.location.href)}`} alt="QR Code" className="w-24 h-24 rounded-2xl border-4 border-white shadow-xl bg-white" />
+                <button onClick={() => setShowPromptModal(false)} className="text-gray-400 hover:text-red-700 transition-colors"><X size={32}/></button>
               </div>
             </div>
             <div className="p-8 overflow-y-auto custom-scrollbar flex-1 relative">
@@ -476,20 +480,20 @@ export default function App() {
       {showMicroscopeModal && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-md animate-in fade-in">
           <div className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col border border-gray-100">
-            <div className="p-8 border-b border-teal-100 flex justify-between items-center bg-teal-50/50">
+            <div className="p-8 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
               <div className="flex items-center gap-4">
-                 <div className="p-3 bg-teal-100 text-teal-700 rounded-2xl"><Microscope size={28} /></div>
+                 <div className="p-3 bg-red-700 text-white rounded-2xl"><Microscope size={28} /></div>
                  <div>
                     <h3 className="text-xl font-black text-gray-900 uppercase tracking-tighter">Análisis Molecular</h3>
                     <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Informe de Microscopía Electrónica</p>
                  </div>
               </div>
-              <button onClick={() => setShowMicroscopeModal(false)} className="text-gray-400 hover:text-teal-700"><X size={32}/></button>
+              <button onClick={() => setShowMicroscopeModal(false)} className="text-gray-400 hover:text-red-700"><X size={32}/></button>
             </div>
             <div className="p-8 overflow-y-auto custom-scrollbar">
               {loadingAi ? (
                  <div className="flex flex-col items-center gap-6 py-12">
-                   <Loader2 size={48} className="text-teal-700 animate-spin" />
+                   <Loader2 size={48} className="text-red-700 animate-spin" />
                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">Escaneando muestra...</p>
                  </div>
               ) : microscopeData && (
@@ -503,11 +507,11 @@ export default function App() {
                        <h5 className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-3 flex items-center gap-2"><FlaskConical size={14}/> Especies Detectadas</h5>
                        <div className="flex flex-wrap gap-2">
                           {microscopeData.main_species?.map((s: string, i: number) => (
-                             <span key={i} className="px-3 py-1.5 bg-teal-50 border border-teal-100 text-teal-800 rounded-xl text-xs font-bold uppercase tracking-wide">{s}</span>
+                             <span key={i} className="px-3 py-1.5 bg-white border border-gray-200 text-gray-900 rounded-xl text-xs font-bold uppercase tracking-wide">{s}</span>
                           ))}
                        </div>
                     </div>
-                    <div className="bg-white border-l-4 border-teal-500 pl-4 py-2">
+                    <div className="bg-white border-l-4 border-red-700 pl-4 py-2">
                        <h5 className="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">Actividad Molecular</h5>
                        <p className="text-xs text-gray-700 font-mono leading-relaxed">{microscopeData.molecular_activity}</p>
                     </div>
@@ -521,14 +525,14 @@ export default function App() {
       {showQuizModal && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-md animate-in fade-in">
           <div className="bg-white rounded-[3rem] shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col border border-gray-100">
-            <div className="p-8 border-b border-purple-100 flex justify-between items-center bg-purple-50/50">
+            <div className="p-8 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
               <h3 className="text-2xl font-black text-gray-900 uppercase tracking-tighter">Desafío IA</h3>
-              <button onClick={() => setShowQuizModal(false)} className="text-gray-400 hover:text-purple-700"><X size={32}/></button>
+              <button onClick={() => setShowQuizModal(false)} className="text-gray-400 hover:text-red-700"><X size={32}/></button>
             </div>
             <div className="p-10 overflow-y-auto custom-scrollbar">
               {loadingAi ? (
                 <div className="flex flex-col items-center gap-6 py-12">
-                  <Loader2 size={48} className="text-purple-700 animate-spin" />
+                  <Loader2 size={48} className="text-red-700 animate-spin" />
                   <p className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">Generando pregunta...</p>
                 </div>
               ) : quizData && (
@@ -536,7 +540,7 @@ export default function App() {
                   <p className="text-lg font-black text-gray-900 leading-tight">{quizData.question}</p>
                   <div className="space-y-3">
                     {quizData.options.map((opt: string, i: number) => (
-                      <button key={i} onClick={() => setQuizAnswered(i)} className={`w-full text-left p-4 rounded-2xl border transition-all text-xs font-bold uppercase ${quizAnswered === null ? 'bg-white border-gray-100 hover:border-purple-700' : i === (quizData.correct_index as number) ? 'bg-green-700 text-white' : i === quizAnswered ? 'bg-red-700 text-white' : 'bg-gray-50 text-gray-300'}`}>{opt}</button>
+                      <button key={i} onClick={() => setQuizAnswered(i)} className={`w-full text-left p-4 rounded-2xl border transition-all text-xs font-bold uppercase ${quizAnswered === null ? 'bg-white border-gray-100 hover:border-red-700' : i === (quizData.correct_index as number) ? 'bg-gray-900 text-white' : i === quizAnswered ? 'bg-red-700 text-white' : 'bg-gray-50 text-gray-300'}`}>{opt}</button>
                     ))}
                   </div>
                   {quizAnswered !== null && <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-xs text-gray-600 font-medium">{quizData.explanation}</div>}
@@ -558,13 +562,13 @@ export default function App() {
                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Constructor de Compuestos v2.0</p>
                 </div>
               </div>
-              <button onClick={() => setShowTableModal(false)} className="text-gray-400 hover:text-red-700"><X size={32}/></button>
+              <button onClick={() => { setShowTableModal(false); setPreviewCompound(null); }} className="text-gray-400 hover:text-red-700"><X size={32}/></button>
             </div>
             <div className="flex-1 p-4 flex gap-6 overflow-hidden">
               <div className="flex-1 overflow-auto custom-scrollbar p-2 bg-white rounded-2xl shadow-inner">
                 <div className="grid gap-0.5 min-w-[800px]" style={{ gridTemplateColumns: 'repeat(18, minmax(0, 1fr))', gridTemplateRows: 'repeat(10, minmax(0, 1fr))' }}>
                   {ELEMENTS_DATA.map(el => (
-                    <button key={el.n} onMouseEnter={() => setHoveredElement(el)} onClick={() => setComposition(prev => ({ ...prev, [el.s]: (prev[el.s] || 0) + 1 }))} style={{ gridColumn: el.g, gridRow: el.p }} className={`relative p-0.5 aspect-square rounded-md border flex flex-col items-center justify-center transition-all duration-200 group active:scale-90 hover:shadow-lg hover:z-10 ${FAMILY_COLORS[el.cat] || FAMILY_COLORS['unknown']}`}>
+                    <button key={el.n} onMouseEnter={() => setHoveredElement(el)} onClick={() => { setPreviewCompound(null); setComposition(prev => ({ ...prev, [el.s]: (prev[el.s] || 0) + 1 })); }} style={{ gridColumn: el.g, gridRow: el.p }} className={`relative p-0.5 aspect-square rounded-md border flex flex-col items-center justify-center transition-all duration-200 group active:scale-90 hover:shadow-lg hover:z-10 ${FAMILY_COLORS[el.cat] || FAMILY_COLORS['unknown']}`}>
                       <span className="text-[5px] font-mono opacity-50 absolute top-0.5 left-0.5">{el.n}</span>
                       <span className="text-sm font-black tracking-tighter leading-none group-hover:scale-110 transition-transform">{el.s}</span>
                       <span className="text-[4px] uppercase font-bold truncate w-full text-center mt-0.5 opacity-60">{el.name}</span>
@@ -577,23 +581,92 @@ export default function App() {
               <div className="w-80 flex flex-col gap-4">
                 <div className="bg-white border-2 border-gray-100 rounded-[2rem] p-6 shadow-xl flex-1 flex flex-col min-h-0 relative">
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-red-700 mb-3 flex items-center gap-2 shrink-0"><Atom size={12} /> Cámara de Síntesis</h4>
-                  <div className="flex-1 overflow-y-auto custom-scrollbar min-h-[40px] flex flex-wrap gap-1 font-mono text-xl font-black mb-4 items-start content-start">
-                    {Object.entries(composition).map(([s, c]) => (
-                      <span key={s} className="bg-gray-100 border border-gray-200 text-gray-900 px-2 py-1 rounded-lg flex items-center gap-1 group cursor-pointer hover:bg-red-50 hover:border-red-200 hover:text-red-700 transition-all" onClick={() => setComposition(prev => { const n={...prev}; delete n[s]; return n; })}>
-                        {s}<sub className="text-xs text-gray-500 group-hover:text-red-500">{(c as number) > 1 ? c : ''}</sub>
-                      </span>
-                    ))}
-                    {Object.keys(composition).length === 0 && !manualCompoundName && <span className="text-gray-300 text-[10px] italic">Seleccione elementos...</span>}
-                  </div>
-                  <input type="text" value={manualCompoundName} onChange={(e) => setManualCompoundName(e.target.value)} placeholder="Nombre manual..." className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-xs font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-red-700 outline-none transition-all placeholder:text-gray-400 mb-4" />
-                  <div className="shrink-0 space-y-2">
-                    <button onClick={() => { const formula = Object.entries(composition).map(([s,c])=>`${s}${c}`).join(''); callGeminiIA('synthesis', manualCompoundName.trim() || formula); }} disabled={(Object.keys(composition).length === 0 && !manualCompoundName.trim()) || loadingAi} className="w-full py-4 bg-red-700 hover:bg-gray-900 text-white rounded-2xl font-black uppercase tracking-widest transition-all shadow-lg shadow-red-700/20 flex items-center justify-center gap-3 disabled:opacity-20 active:scale-95">
-                        {loadingAi ? <Loader2 className="animate-spin" size={20} /> : <Zap size={20} />} Sintetizar
-                    </button>
-                    <button onClick={() => { setComposition({}); setManualCompoundName(""); }} className="w-full text-[8px] font-black uppercase text-gray-400 hover:text-red-700 transition-colors">Limpiar</button>
-                  </div>
+                  
+                  {previewCompound ? (
+                    <div className="flex-1 flex flex-col animate-in zoom-in-95 duration-500">
+                       <div className="flex-1 overflow-y-auto custom-scrollbar space-y-4">
+                          <div className="text-center p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                             <div className="w-12 h-12 rounded-full mx-auto mb-2 shadow-inner border-2 border-white" style={{ backgroundColor: previewCompound.color }} />
+                             <h5 className="text-sm font-black text-gray-900 uppercase leading-tight">{previewCompound.name}</h5>
+                             <p className="text-[10px] font-mono font-bold text-red-700">{previewCompound.formula}</p>
+                          </div>
+                          
+                          <div className="space-y-3">
+                             <div className="flex items-center justify-between px-1">
+                                <span className="text-[9px] font-black text-gray-400 uppercase">Viabilidad</span>
+                                {previewCompound.is_viable ? (
+                                   <span className="flex items-center gap-1 text-[9px] font-black text-green-600 bg-green-50 px-2 py-0.5 rounded-full border border-green-100">
+                                      <CheckCircle2 size={10} /> VIABLE
+                                   </span>
+                                ) : (
+                                   <span className="flex items-center gap-1 text-[9px] font-black text-red-700 bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
+                                      <AlertTriangle size={10} /> INESTABLE
+                                   </span>
+                                )}
+                             </div>
+                             <div className="p-3 bg-white border border-gray-100 rounded-xl">
+                                <h6 className="text-[8px] font-black text-red-700 uppercase tracking-widest mb-1 flex items-center gap-1">
+                                   <ShieldCheck size={10} /> Análisis de Estabilidad
+                                </h6>
+                                <p className="text-[9px] text-gray-600 leading-relaxed font-medium">{previewCompound.stability_note}</p>
+                             </div>
+                             <div className="grid grid-cols-2 gap-2">
+                                <div className="bg-gray-50 p-2 rounded-xl text-center">
+                                   <p className="text-[7px] font-black text-gray-400 uppercase">Riesgo</p>
+                                   <div className="flex justify-center gap-0.5 mt-1">
+                                      {[...Array(3)].map((_, i) => (
+                                         <Skull key={i} size={10} className={i < previewCompound.danger ? 'text-red-700' : 'text-gray-200'} />
+                                      ))}
+                                   </div>
+                                </div>
+                                <div className="bg-gray-50 p-2 rounded-xl text-center">
+                                   <p className="text-[7px] font-black text-gray-400 uppercase">Reactividad</p>
+                                   <div className="flex justify-center gap-0.5 mt-1">
+                                      {[...Array(3)].map((_, i) => (
+                                         <ZapIcon key={i} size={10} className={i < previewCompound.reactivity ? 'text-gray-900' : 'text-gray-200'} />
+                                      ))}
+                                   </div>
+                                </div>
+                             </div>
+                          </div>
+                       </div>
+                       
+                       <div className="pt-4 space-y-2">
+                          <button 
+                            onClick={confirmSynthesis} 
+                            className="w-full py-3 bg-red-700 hover:bg-gray-900 text-white rounded-xl font-black text-[10px] uppercase tracking-widest transition-all shadow-lg shadow-red-700/20 active:scale-95 flex items-center justify-center gap-2"
+                          >
+                             <Check size={14} /> Validar y Añadir
+                          </button>
+                          <button 
+                            onClick={() => setPreviewCompound(null)} 
+                            className="w-full text-[9px] font-black uppercase text-gray-400 hover:text-red-700 transition-colors"
+                          >
+                             Descartar y Volver
+                          </button>
+                       </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex-1 overflow-y-auto custom-scrollbar min-h-[40px] flex flex-wrap gap-1 font-mono text-xl font-black mb-4 items-start content-start">
+                        {Object.entries(composition).map(([s, c]) => (
+                          <span key={s} className="bg-gray-100 border border-gray-200 text-gray-900 px-2 py-1 rounded-lg flex items-center gap-1 group cursor-pointer hover:bg-red-50 hover:border-red-200 hover:text-red-700 transition-all" onClick={() => setComposition(prev => { const n={...prev}; delete n[s]; return n; })}>
+                            {s}<sub className="text-xs text-gray-500 group-hover:text-red-500">{(c as number) > 1 ? c : ''}</sub>
+                          </span>
+                        ))}
+                        {Object.keys(composition).length === 0 && !manualCompoundName && <span className="text-gray-300 text-[10px] italic">Seleccione elementos...</span>}
+                      </div>
+                      <input type="text" value={manualCompoundName} onChange={(e) => setManualCompoundName(e.target.value)} placeholder="Nombre manual..." className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-xs font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-red-700 outline-none transition-all placeholder:text-gray-400 mb-4" />
+                      <div className="shrink-0 space-y-2">
+                        <button onClick={() => { const formula = Object.entries(composition).map(([s,c])=>`${s}${c}`).join(''); callGeminiIA('synthesis', manualCompoundName.trim() || formula); }} disabled={(Object.keys(composition).length === 0 && !manualCompoundName.trim()) || loadingAi} className="w-full py-4 bg-red-700 hover:bg-gray-900 text-white rounded-2xl font-black uppercase tracking-widest transition-all shadow-lg shadow-red-700/20 flex items-center justify-center gap-3 disabled:opacity-20 active:scale-95">
+                            {loadingAi ? <Loader2 className="animate-spin" size={20} /> : <Zap size={20} />} Sintetizar
+                        </button>
+                        <button onClick={() => { setComposition({}); setManualCompoundName(""); }} className="w-full text-[8px] font-black uppercase text-gray-400 hover:text-red-700 transition-colors">Limpiar</button>
+                      </div>
+                    </>
+                  )}
                 </div>
-                <div className={`h-auto shrink-0 rounded-[2rem] border-2 p-4 flex flex-col transition-all duration-500 shadow-sm ${hoveredElement ? FAMILY_COLORS[hoveredElement.cat] : 'bg-white border-gray-100'}`}>
+                <div className={`h-auto shrink-0 rounded-[2rem] border-2 p-4 flex flex-col transition-all duration-500 shadow-sm ${hoveredElement ? (FAMILY_COLORS[hoveredElement.cat] || FAMILY_COLORS['unknown']) : 'bg-white border-gray-100'}`}>
                   {hoveredElement ? (
                     <div className="animate-in fade-in slide-in-from-right-4">
                       <div className="flex justify-between items-start mb-2"><span className="text-3xl font-mono font-black">{hoveredElement.n}</span><div className="text-right"><p className="text-[7px] font-black uppercase opacity-60">Masa</p><p className="text-[10px] font-bold">{hoveredElement.mass}</p></div></div>
