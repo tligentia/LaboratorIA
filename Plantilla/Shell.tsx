@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback } from 'react';
 import { Beaker, HelpCircle, Table2, Microscope, BrainCircuit, BookOpen } from 'lucide-react';
 import { COLORS, validateKey } from './Parameters';
@@ -10,8 +9,6 @@ import { AppMenu } from './AppMenu';
 
 interface ShellProps {
   children: React.ReactNode;
-  apiKey: string;
-  onApiKeySave: (key: string) => void;
   onCrear?: () => void;
   onMicro?: () => void;
   onDesafio?: () => void;
@@ -19,10 +16,9 @@ interface ShellProps {
   userIp?: string | null;
 }
 
+// Fix: Removed apiKey and onApiKeySave props as the API key is strictly managed via process.env.API_KEY
 export const Shell: React.FC<ShellProps> = ({ 
   children, 
-  apiKey,
-  onApiKeySave, 
   onCrear, 
   onMicro, 
   onDesafio,
@@ -34,8 +30,9 @@ export const Shell: React.FC<ShellProps> = ({
   const [showManual, setShowManual] = useState(false);
 
   const initializeSystem = useCallback(async () => {
-    await validateKey(apiKey);
-  }, [apiKey]);
+    // validateKey now automatically uses process.env.API_KEY
+    await validateKey();
+  }, []);
 
   useEffect(() => {
     initializeSystem();
@@ -98,8 +95,6 @@ export const Shell: React.FC<ShellProps> = ({
         isOpen={showAjustes} 
         onClose={() => setShowAjustes(false)} 
         userIp={userIp || null} 
-        apiKey={apiKey}
-        onApiKeySave={onApiKeySave}
       />
       <Cookies isOpen={showCookies} onClose={() => setShowCookies(false)} />
       <Manual isOpen={showManual} onClose={() => setShowManual(false)} />

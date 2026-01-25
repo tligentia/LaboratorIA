@@ -1,4 +1,3 @@
-
 import { GoogleGenAI } from "@google/genai";
 
 const getSystemSLD = (): string => {
@@ -41,26 +40,14 @@ export const crypto = {
   }
 };
 
-export const getShortcutKey = (key: string): string | null => {
-  const lowerKey = key.toLowerCase().trim();
-  
-  if (lowerKey === 'ok') {
-    const secret = "NSUTBjYXNicpJlE3BxYWXhhSCFhFPzNQVyYZOBI5PR8ECg41Lw4i";
-    return crypto.deobfuscate(secret, "tligent"); 
-  } else if (lowerKey === 'cv') {
-    const secret = "NSUTBjYXNRczGh8LBEwaBzEuFSpDIFUkOEgKIy5fOi0pHTYgIygi";
-    return crypto.deobfuscate(secret, "tligent");
-  }
-  return null;
-};
-
 // @google/genai Coding Guidelines: Initialization must strictly use { apiKey: process.env.API_KEY } directly.
-export const validateKey = async (apiKey?: string): Promise<boolean> => {
-  const keyToUse = apiKey || process.env.API_KEY;
-  if (!keyToUse) return false;
+// Fix: Removed apiKey parameter to comply with strict process.env.API_KEY requirement.
+export const validateKey = async (): Promise<boolean> => {
+  const apiKey = process.env.API_KEY;
+  if (!apiKey) return false;
 
   try {
-    const ai = new GoogleGenAI({ apiKey: keyToUse });
+    const ai = new GoogleGenAI({ apiKey });
     await ai.models.generateContent({ 
       model: 'gemini-3-flash-preview', 
       contents: 'Respond with OK' 
@@ -73,11 +60,12 @@ export const validateKey = async (apiKey?: string): Promise<boolean> => {
 };
 
 // @google/genai Coding Guidelines: Initialization must strictly use { apiKey: process.env.API_KEY } directly.
-export const askGemini = async (prompt: string, modelOverride?: string, apiKey?: string): Promise<string> => {
-  const keyToUse = apiKey || process.env.API_KEY;
-  if (!keyToUse) return "ERROR: API Key no configurada.";
+// Fix: Removed apiKey parameter to comply with strict process.env.API_KEY requirement.
+export const askGemini = async (prompt: string, modelOverride?: string): Promise<string> => {
+  const apiKey = process.env.API_KEY;
+  if (!apiKey) return "ERROR: API Key no configurada.";
 
-  const ai = new GoogleGenAI({ apiKey: keyToUse });
+  const ai = new GoogleGenAI({ apiKey });
   const model = modelOverride || 'gemini-3-flash-preview';
 
   try {

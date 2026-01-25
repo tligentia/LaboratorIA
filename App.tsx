@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import { Beaker, Flame, Thermometer, Activity, Trash2, RefreshCw, AlertTriangle, X, Snowflake, Loader2, Atom, Table2, Zap, Info, Settings2, Eye, EyeOff, XCircle, Search, Skull, Zap as ZapIcon, Microscope, Dna, FlaskConical, FileCode, Copy, Check } from 'lucide-react';
 import { GoogleGenAI } from "@google/genai";
@@ -18,7 +17,7 @@ interface Element {
 }
 
 const INITIAL_CHEMICALS = [
-  // --- Ácidos y Bases Comunes ---
+  // --- Ácidos y Bases ---
   { id: 'h2o', name: 'Agua Destilada', formula: 'H₂O', type: 'solvent', ph: 7.0, color: 'rgba(220, 220, 220, 0.4)', density: 1.00, tempChange: 0, reactivity: 0, danger: 0, desc: "Disolvente universal neutro." },
   { id: 'hcl', name: 'Ácido Clorhídrico (1M)', formula: 'HCl', type: 'acid', ph: 1.0, color: 'rgba(185, 28, 28, 0.3)', density: 1.18, tempChange: 2, reactivity: 3, danger: 3, desc: "Ácido fuerte corrosivo." },
   { id: 'hno3', name: 'Ácido Nítrico', formula: 'HNO₃', type: 'acid', ph: 1.0, color: 'rgba(255, 255, 200, 0.2)', density: 1.51, tempChange: 3, reactivity: 4, danger: 3, desc: "Oxidante fuerte, mancha la piel." },
@@ -39,11 +38,15 @@ const INITIAL_CHEMICALS = [
   { id: 'fecl3', name: 'Cloruro Férrico', formula: 'FeCl₃', type: 'salt', ph: 2.0, color: 'rgba(200, 150, 50, 0.6)', density: 2.90, tempChange: 1, reactivity: 2, danger: 2, desc: "Amarillo/marrón, corrosivo." },
   { id: 'agno3', name: 'Nitrato de Plata', formula: 'AgNO₃', type: 'salt', ph: 6.0, color: 'rgba(240, 240, 240, 0.5)', density: 4.35, tempChange: 0, reactivity: 2, danger: 2, desc: "Precipita cloruros, mancha." },
   { id: 'ki', name: 'Yoduro de Potasio', formula: 'KI', type: 'salt', ph: 7.0, color: 'rgba(255, 255, 255, 0.8)', density: 3.12, tempChange: 0, reactivity: 2, danger: 1, desc: "Catalizador para peróxido." },
+  { id: 'znso4', name: 'Sulfato de Zinc', formula: 'ZnSO₄', type: 'salt', ph: 5.0, color: 'rgba(255, 255, 255, 0.5)', density: 3.54, tempChange: 0, reactivity: 1, danger: 2, desc: "Sal cristalina blanca." },
+  { id: 'caco3', name: 'Carbonato de Calcio', formula: 'CaCO₃', type: 'salt', ph: 9.4, color: 'rgba(255, 255, 255, 1)', density: 2.71, tempChange: 0, reactivity: 1, danger: 0, desc: "Mármol/Tiza en polvo." },
   { id: 'h2o2', name: 'Peróxido de Hidrógeno', formula: 'H₂O₂', type: 'oxidizer', ph: 4.5, color: 'rgba(255, 255, 255, 0.3)', density: 1.45, tempChange: 2, reactivity: 3, danger: 2, desc: "Agente oxidante y blanqueador." },
 
   // --- Orgánicos y Solventes ---
   { id: 'c2h5oh', name: 'Etanol', formula: 'C₂H₅OH', type: 'solvent', ph: 7.3, color: 'rgba(200, 200, 200, 0.1)', density: 0.79, tempChange: -2, reactivity: 1, danger: 2, desc: "Alcohol volátil e inflamable." },
+  { id: 'ch3oh', name: 'Metanol', formula: 'CH₃OH', type: 'solvent', ph: 7.0, color: 'rgba(255, 255, 255, 0.05)', density: 0.79, tempChange: -2, reactivity: 1, danger: 3, desc: "Alcohol tóxico e inflamable." },
   { id: 'acetone', name: 'Acetona', formula: 'C₃H₆O', type: 'solvent', ph: 7.0, color: 'rgba(255, 255, 255, 0.1)', density: 0.78, tempChange: -3, reactivity: 1, danger: 2, desc: "Disolvente orgánico común." },
+  { id: 'glycerin', name: 'Glicerina', formula: 'C₃H₈O₃', type: 'organic', ph: 7.0, color: 'rgba(255, 255, 255, 0.5)', density: 1.26, tempChange: 0, reactivity: 1, danger: 0, desc: "Líquido viscoso dulce." },
   { id: 'c6h12o6', name: 'Glucosa', formula: 'C₆H₁₂O₆', type: 'organic', ph: 7.0, color: 'rgba(255, 255, 240, 0.6)', density: 1.54, tempChange: 0, reactivity: 1, danger: 0, desc: "Azúcar simple." },
   { id: 'c12h22o11', name: 'Sacarosa', formula: 'C₁₂H₂₂O₁₁', type: 'organic', ph: 7.0, color: 'rgba(255, 255, 255, 0.9)', density: 1.59, tempChange: 0, reactivity: 1, danger: 0, desc: "Azúcar común." },
 
@@ -52,10 +55,13 @@ const INITIAL_CHEMICALS = [
   { id: 'zn', name: 'Zinc (Granalla)', formula: 'Zn', type: 'metal', ph: 7.0, color: 'rgba(120, 120, 130, 1)', density: 7.14, tempChange: 0, reactivity: 2, danger: 1, desc: "Metal reactivo con ácidos." },
   { id: 'cu', name: 'Cobre (Virutas)', formula: 'Cu', type: 'metal', ph: 7.0, color: 'rgba(184, 115, 51, 1)', density: 8.96, tempChange: 0, reactivity: 1, danger: 0, desc: "Metal conductor rojizo." },
   { id: 'fe', name: 'Hierro (Limaduras)', formula: 'Fe', type: 'metal', ph: 7.0, color: 'rgba(50, 50, 50, 1)', density: 7.87, tempChange: 0, reactivity: 2, danger: 0, desc: "Metal ferromagnético." },
+  { id: 'al', name: 'Aluminio (Papel)', formula: 'Al', type: 'metal', ph: 7.0, color: 'rgba(220, 220, 225, 1)', density: 2.70, tempChange: 0, reactivity: 2, danger: 0, desc: "Metal ligero reactivo." },
   { id: 'i2', name: 'Yodo (Cristales)', formula: 'I₂', type: 'halogen', ph: 5.5, color: 'rgba(75, 0, 130, 0.9)', density: 4.93, tempChange: 0, reactivity: 2, danger: 2, desc: "Sólido violeta oscuro, sublima." },
 
   // --- Indicadores ---
   { id: 'phen', name: 'Fenolftaleína', formula: 'C₂₀H₁₄O₄', type: 'indicator', ph: 7.0, color: 'rgba(255, 192, 203, 0.2)', density: 1.28, tempChange: 0, reactivity: 0, danger: 0, desc: "Incoloro en ácido, rosa en base." },
+  { id: 'meto', name: 'Naranja de Metilo', formula: 'C₁₄H₁₄N₃NaO₃S', type: 'indicator', ph: 7.0, color: 'rgba(255, 165, 0, 0.5)', density: 1.00, tempChange: 0, reactivity: 0, danger: 0, desc: "Rojo en ácido, naranja/amarillo en base." },
+  { id: 'brot', name: 'Azul de Bromotimol', formula: 'C₂₇H₂₈Br₂O₅S', type: 'indicator', ph: 7.0, color: 'rgba(0, 0, 255, 0.3)', density: 1.00, tempChange: 0, reactivity: 0, danger: 0, desc: "Amarillo en ácido, azul en base." },
 ];
 
 const FAMILY_COLORS: Record<string, string> = {
@@ -74,27 +80,7 @@ const FAMILY_COLORS: Record<string, string> = {
 
 const PROMPT_TEXT = `Actúa como un Arquitecto de Software y Senior Frontend Engineer experto en IA. Genera el código completo de una aplicación web React (Vite + TS + Tailwind) llamada "Laborator IA" que cumpla estrictamente con la siguiente especificación técnica:
 
-### 1. ARQUITECTURA DEL SISTEMA (Carpeta /Plantilla)
-Debes implementar una arquitectura modular basada en una carpeta core llamada "Plantilla" que contenga la lógica transversal. La App principal solo debe contener la lógica del laboratorio químico.
-
-*   **Security.tsx:** Implementa un sistema de bloqueo con PIN.
-    *   PIN Válido: '7887' o 'STAR'.
-    *   Lógica de Bypass: Si \`window.location.hostname\` es 'localhost' o '127.0.0.1', el sistema debe autenticarse automáticamente sin pedir PIN.
-    *   Interfaz: Teclado numérico virtual, animaciones de error (shake), diseño minimalista.
-*   **Parameters.ts:**
-    *   Gestiona la API Key de Gemini. Prioridad: 1. Ajustes de Usuario, 2. \`process.env.API_KEY\`.
-    *   Implementa \`crypto.obfuscate\` y \`crypto.deobfuscate\` usando XOR + Base64 para ocultar claves en local.
-    *   Funciones exportadas: \`validateKey(key)\`, \`askGemini(prompt, model)\`, \`getShortcutKey(val)\`.
-*   **Shell.tsx:** Componente envoltorio (Layout) que gestiona el estado global de la sesión.
-    *   Header: Título, Botones de herramientas (Crear, Micro, Desafío, Guía) y AppMenu.
-    *   Footer: Versión, IP del usuario, accesos a Cookies, Ajustes y Manual.
-*   **Ajustes.tsx:** Panel de configuración.
-    *   Campo para API Key con detección de "Shortcuts" (ej: si escribes 'ok' o 'cv', descifra claves internas usando \`crypto.deobfuscate\`).
-    *   Selector de Modelo IA (Gemini 3 Flash, Pro, etc.).
-    *   Sandbox para probar prompts.
-*   **AppMenu.tsx:** Menú desplegable que carga dinámicamente una lista de apps desde un Google Sheet CSV público.
-
-### 2. CORE DE LA APLICACIÓN (App.tsx) - "El Laboratorio"
+### 1. CORE DE LA APLICACIÓN (App.tsx) - "El Laboratorio"
 El laboratorio debe ser un simulador químico interactivo.
 
 *   **Estado:** Inventario de químicos, Contenido del Vaso (Array), pH, Temperatura, Volumen total, Logs de reacción.
@@ -104,7 +90,7 @@ El laboratorio debe ser un simulador químico interactivo.
     *   **Derecha:** Panel de Telemetría (pH y Temp en tiempo real) y Bitácora de eventos.
 *   **Reactivos Iniciales:** Array de objetos con propiedades físicas reales (pH, densidad, color RGBA). Incluir: H2O, HCl, NaOH, H2SO4, NH3, Na, K, etc.
 
-### 3. INTEGRACIÓN CON GEMINI API (@google/genai)
+### 2. INTEGRACIÓN CON GEMINI API (@google/genai)
 Usa el SDK oficial. Crea una función central \`callGeminiIA(mode, data)\` que maneje los siguientes modos con Prompts Estructurados (JSON Schema):
 
 *   **Modo 'microscope' (Microscopio):**
@@ -124,13 +110,13 @@ Usa el SDK oficial. Crea una función central \`callGeminiIA(mode, data)\` que m
 *   **Modo 'prediction' (Predicción):**
     *   Antes de añadir un químico, predice si explotará o cambiará el color drásticamente.
 
-### 4. DISEÑO Y UX (Tailwind CSS)
+### 3. DISEÑO Y UX (Tailwind CSS)
 *   **Estética:** "Clean Lab". Fondo blanco (#ffffff), acentos en Rojo Científico (#b91c1c) y Gris Oscuro (#111827).
 *   **Componentes:** Bordes redondeados (\`rounded-3xl\`), sombras suaves (\`shadow-xl\`), efectos de cristal (\`backdrop-blur-md\`).
 *   **Animaciones:** Usa \`animate-in fade-in zoom-in slide-in-from-bottom\` para todos los modales y notificaciones.
 *   **Iconografía:** Librería \`lucide-react\` obligatoria para todo.
 
-### 5. SALIDA ESPERADA
+### 4. SALIDA ESPERADA
 Genera el código completo de \`App.tsx\` que integre todas estas funcionalidades, asumiendo que los componentes de \`/Plantilla\` ya existen (puedes importarlos). El código debe ser robusto, tipado (Interfaces TS) y listo para producción.`;
 
 // --- DATA GENERATOR FOR 118 ELEMENTS ---
@@ -156,24 +142,21 @@ const ELEMENTS_DATA: Element[] = RAW_ELEMENTS.map((raw, index) => {
 
   if (n === 1) { p = 1; g = 1; }
   else if (n === 2) { p = 1; g = 18; }
-  else if (n >= 3 && n <= 10) { p = 2; g = n > 4 ? n + 8 : n - 2; } // Li-Be (1,2), B-Ne (13-18) -> Fix logic below
-  else if (n >= 11 && n <= 18) { p = 3; g = n > 12 ? n + 2 : n - 10; } // Na-Mg (1,2), Al-Ar (13-18) -> Fix logic below
+  else if (n >= 3 && n <= 10) { p = 2; g = n > 4 ? n + 8 : n - 2; } 
+  else if (n >= 11 && n <= 18) { p = 3; g = n > 12 ? n + 2 : n - 10; } 
   else if (n >= 19 && n <= 36) { p = 4; g = n - 18; }
   else if (n >= 37 && n <= 54) { p = 5; g = n - 36; }
   else if (n >= 55 && n <= 86) { 
     p = 6; 
-    // Lanthanides (57-71)
-    if (n >= 57 && n <= 71) { p = 9; g = n - 57 + 3; } // Row 9 (visual)
-    else { g = n >= 72 ? n - 54 - 14 : n - 54; } // Skip lanthanides gap
+    if (n >= 57 && n <= 71) { p = 9; g = n - 57 + 3; } 
+    else { g = n >= 72 ? n - 54 - 14 : n - 54; } 
   }
   else if (n >= 87 && n <= 118) { 
     p = 7; 
-    // Actinides (89-103)
-    if (n >= 89 && n <= 103) { p = 10; g = n - 89 + 3; } // Row 10 (visual)
+    if (n >= 89 && n <= 103) { p = 10; g = n - 89 + 3; } 
     else { g = n >= 104 ? n - 86 - 14 : n - 86; }
   }
 
-  // Refined Logic for Periods 2 & 3 Groups
   if (n >= 3 && n <= 4) g = n - 2;
   if (n >= 5 && n <= 10) g = n + 8;
   if (n >= 11 && n <= 12) g = n - 10;
@@ -186,7 +169,7 @@ const ELEMENTS_DATA: Element[] = RAW_ELEMENTS.map((raw, index) => {
     cat,
     g,
     p,
-    mass: (n * 2 + (n > 20 ? n * 0.5 : 0)).toFixed(2), // Estimación masa
+    mass: (n * 2 + (n > 20 ? n * 0.5 : 0)).toFixed(2), 
     config: `[${n > 86 ? 'Rn' : n > 54 ? 'Xe' : n > 36 ? 'Kr' : n > 18 ? 'Ar' : n > 10 ? 'Ne' : n > 2 ? 'He' : ''}]...`
   };
 });
@@ -194,7 +177,6 @@ const ELEMENTS_DATA: Element[] = RAW_ELEMENTS.map((raw, index) => {
 export default function App() {
   const [isAuth, setIsAuth] = useState(false);
   const [userIp, setUserIp] = useState<string | null>(null);
-  const [apiKey, setApiKey] = useState('');
 
   const [inventory, setInventory] = useState(INITIAL_CHEMICALS);
   const [beakerContents, setBeakerContents] = useState<any[]>([]);
@@ -224,7 +206,6 @@ export default function App() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Auth Check with Dev Mode Bypass
     const storedAuth = localStorage.getItem('app_is_auth_v2');
     const hostname = window.location.hostname;
     const isDev = !hostname || hostname === 'localhost' || hostname === '127.0.0.1';
@@ -233,11 +214,6 @@ export default function App() {
       setIsAuth(true);
     }
 
-    // API Key Persistence
-    const storedKey = localStorage.getItem('app_apikey');
-    if (storedKey) setApiKey(storedKey);
-
-    // IP Fetch
     fetch('https://api.ipify.org?format=json')
       .then(res => res.json())
       .then(data => setUserIp(data.ip))
@@ -251,11 +227,6 @@ export default function App() {
   const handleLogin = () => {
     localStorage.setItem('app_is_auth_v2', 'true');
     setIsAuth(true);
-  };
-
-  const handleApiKeySave = (key: string) => {
-    localStorage.setItem('app_apikey', key);
-    setApiKey(key);
   };
 
   const handleCopyPrompt = () => {
@@ -295,6 +266,7 @@ export default function App() {
         prompt = `Genera una pregunta de selección múltiple sobre química relacionada con estos reactivos: ${contentsList}. Responde en JSON: {question, options: [4 strings], correct_index: number, explanation}`;
       }
 
+      // @google/genai Coding Guidelines: Initialization must strictly use { apiKey: process.env.API_KEY } directly.
       const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
       const response = await ai.models.generateContent({
         model: model,
@@ -358,8 +330,6 @@ export default function App() {
 
   return (
     <Shell 
-      apiKey={apiKey} 
-      onApiKeySave={handleApiKeySave}
       onCrear={() => setShowTableModal(true)}
       onMicro={() => callGeminiIA('microscope')}
       onDesafio={() => callGeminiIA('quiz')}
@@ -381,8 +351,6 @@ export default function App() {
                   className="flex-1 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-red-700"
                 />
                 <span className="font-mono font-bold text-gray-900 text-xs w-8 text-right">{addAmount}ml</span>
-                
-                {/* Predictor IA Movido aquí */}
                 <button 
                   onClick={() => setPredictionMode(!predictionMode)}
                   className={`p-2 rounded-xl transition-all border ${
@@ -394,7 +362,6 @@ export default function App() {
                 </button>
               </div>
             </div>
-            
             {predictionMode && (
               <div className="bg-red-50 text-red-700 p-2 rounded-lg text-[9px] font-black text-center uppercase tracking-wider animate-in fade-in slide-in-from-top-1">
                 Modo Predicción Activo
@@ -420,7 +387,6 @@ export default function App() {
         </aside>
 
         <section className="flex-1 flex flex-col items-center justify-center gap-12 relative bg-gray-50/30 rounded-[3rem] border border-gray-100 shadow-inner overflow-hidden">
-          {/* Overlay de Carga IA */}
           {loadingAi && (
             <div className="absolute inset-0 z-50 bg-white/60 backdrop-blur-sm flex flex-col items-center justify-center animate-in fade-in duration-300">
                <div className="bg-white p-8 rounded-[2.5rem] shadow-2xl flex flex-col items-center border border-gray-100">
@@ -437,14 +403,11 @@ export default function App() {
             {isSpinning && <div className="absolute inset-0 bg-white/10 animate-pulse" />}
           </div>
           
-          {/* Botonera con colores vivos */}
           <div className="flex gap-4 z-10">
             <button onClick={() => setTemperature(t => t - 10)} className="p-4 bg-cyan-50 border border-cyan-100 rounded-2xl text-cyan-500 hover:bg-cyan-100 hover:text-cyan-700 shadow-sm transition-all active:scale-95"><Snowflake size={24} /></button>
             <button onClick={() => { setIsSpinning(true); setTimeout(()=> setIsSpinning(false), 1000)}} className="p-4 bg-violet-50 border border-violet-100 rounded-2xl text-violet-500 hover:bg-violet-100 hover:text-violet-700 shadow-sm transition-all active:scale-95"><RefreshCw size={24} className={isSpinning ? 'animate-spin' : ''} /></button>
             <button onClick={() => setTemperature(t => t + 10)} className="p-4 bg-orange-50 border border-orange-100 rounded-2xl text-orange-500 hover:bg-orange-100 hover:text-orange-700 shadow-sm transition-all active:scale-95"><Flame size={24} /></button>
-            
             <button onClick={() => setShowPromptModal(true)} className="p-4 bg-indigo-50 border border-indigo-100 rounded-2xl text-indigo-500 hover:bg-indigo-100 hover:text-indigo-700 shadow-sm transition-all active:scale-95"><FileCode size={24} /></button>
-
             <button onClick={resetLab} className="p-4 bg-gray-50 border border-gray-200 rounded-2xl text-gray-400 hover:bg-red-50 hover:text-red-600 shadow-sm transition-all active:scale-95"><Trash2 size={24} /></button>
           </div>
         </section>
@@ -486,16 +449,16 @@ export default function App() {
                  </div>
                  <div>
                     <h3 className="text-xl font-black text-gray-900 uppercase tracking-tighter">Generador de Prompt</h3>
-                    <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Replicación de Arquitectura</p>
+                    <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Configuración Molecular</p>
                  </div>
               </div>
-              <div className="flex items-center gap-6">
+              <div className="flex items-center gap-8">
                 <img 
-                  src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://laboratoria.tligent.com/" 
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://laboratoria.tligent.com/" 
                   alt="QR Code" 
-                  className="w-24 h-24 rounded-xl border-4 border-white shadow-sm"
+                  className="w-32 h-32 rounded-2xl border-4 border-white shadow-xl bg-white"
                 />
-                <button onClick={() => setShowPromptModal(false)} className="text-gray-400 hover:text-indigo-700"><X size={32}/></button>
+                <button onClick={() => setShowPromptModal(false)} className="text-gray-400 hover:text-indigo-700 transition-colors"><X size={32}/></button>
               </div>
             </div>
             
@@ -548,7 +511,6 @@ export default function App() {
                        <h4 className="text-lg font-black text-gray-900 mb-2 leading-tight">{microscopeData.title}</h4>
                        <p className="text-sm text-gray-600 leading-relaxed font-medium relative z-10">{microscopeData.visual_description}</p>
                     </div>
-
                     <div>
                        <h5 className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-3 flex items-center gap-2"><FlaskConical size={14}/> Especies Detectadas</h5>
                        <div className="flex flex-wrap gap-2">
@@ -559,7 +521,6 @@ export default function App() {
                           ))}
                        </div>
                     </div>
-
                     <div className="bg-white border-l-4 border-teal-500 pl-4 py-2">
                        <h5 className="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">Actividad Molecular</h5>
                        <p className="text-xs text-gray-700 font-mono leading-relaxed">{microscopeData.molecular_activity}</p>
@@ -613,7 +574,6 @@ export default function App() {
       {showTableModal && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-md animate-in fade-in">
           <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-[95vw] h-[92vh] overflow-hidden border border-gray-100 flex flex-col">
-            
             <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
               <div className="flex items-center gap-4">
                 <Table2 size={24} className="text-red-700" />
@@ -624,16 +584,9 @@ export default function App() {
               </div>
               <button onClick={() => setShowTableModal(false)} className="text-gray-400 hover:text-red-700"><X size={32}/></button>
             </div>
-
             <div className="flex-1 p-4 flex gap-6 overflow-hidden">
               <div className="flex-1 overflow-auto custom-scrollbar p-2 bg-white rounded-2xl shadow-inner">
-                <div 
-                  className="grid gap-0.5 min-w-[800px]" 
-                  style={{ 
-                    gridTemplateColumns: 'repeat(18, minmax(0, 1fr))',
-                    gridTemplateRows: 'repeat(10, minmax(0, 1fr))'
-                  }}
-                >
+                <div className="grid gap-0.5 min-w-[800px]" style={{ gridTemplateColumns: 'repeat(18, minmax(0, 1fr))', gridTemplateRows: 'repeat(10, minmax(0, 1fr))' }}>
                   {ELEMENTS_DATA.map(el => (
                     <button 
                       key={el.n}
@@ -647,20 +600,15 @@ export default function App() {
                       <span className="text-[4px] uppercase font-bold truncate w-full text-center mt-0.5 opacity-60">{el.name}</span>
                     </button>
                   ))}
-                  
-                  {/* Marcadores de Lantánidos y Actínidos en el grid principal */}
                   <div className="col-start-3 row-start-6 flex items-center justify-center text-[6px] font-black text-gray-300 uppercase tracking-widest border border-dashed border-gray-200 rounded-md">57-71</div>
                   <div className="col-start-3 row-start-7 flex items-center justify-center text-[6px] font-black text-gray-300 uppercase tracking-widest border border-dashed border-gray-200 rounded-md">89-103</div>
                 </div>
               </div>
-
               <div className="w-80 flex flex-col gap-4">
                 <div className="bg-white border-2 border-gray-100 rounded-[2rem] p-6 shadow-xl flex-1 flex flex-col min-h-0 relative">
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-red-700 mb-3 flex items-center gap-2 shrink-0">
                     <Atom size={12} /> Cámara de Síntesis
                   </h4>
-                  
-                  {/* Visualizador de elementos seleccionados - Made scrollable/flexible */}
                   <div className="flex-1 overflow-y-auto custom-scrollbar min-h-[40px] flex flex-wrap gap-1 font-mono text-xl font-black mb-4 items-start content-start">
                     {Object.entries(composition).map(([s, c]) => (
                       <span key={s} className="bg-gray-100 border border-gray-200 text-gray-900 px-2 py-1 rounded-lg flex items-center gap-1 group cursor-pointer hover:bg-red-50 hover:border-red-200 hover:text-red-700 transition-all"
@@ -670,8 +618,6 @@ export default function App() {
                     ))}
                     {Object.keys(composition).length === 0 && !manualCompoundName && <span className="text-gray-300 text-[10px] italic">Seleccione elementos o escriba abajo...</span>}
                   </div>
-
-                  {/* Input Manual - Shrink 0 */}
                   <div className="mb-4 relative group shrink-0">
                       <input 
                           type="text" 
@@ -686,7 +632,6 @@ export default function App() {
                         <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"><Search size={14} /></div>
                       )}
                   </div>
-
                   <div className="shrink-0 space-y-2">
                     <button 
                         onClick={() => {
@@ -703,7 +648,6 @@ export default function App() {
                     <button onClick={() => { setComposition({}); setManualCompoundName(""); }} className="w-full text-[8px] font-black uppercase text-gray-400 hover:text-red-700 transition-colors">Limpiar Todo</button>
                   </div>
                 </div>
-
                 <div className={`h-auto shrink-0 rounded-[2rem] border-2 p-4 flex flex-col transition-all duration-500 shadow-sm ${hoveredElement ? FAMILY_COLORS[hoveredElement.cat] : 'bg-white border-gray-100'}`}>
                   {hoveredElement ? (
                     <div className="animate-in fade-in slide-in-from-right-4">
@@ -716,7 +660,6 @@ export default function App() {
                       </div>
                       <h4 className="text-5xl font-black tracking-tighter mb-1 leading-none">{hoveredElement.s}</h4>
                       <h5 className="text-sm font-black uppercase tracking-tight opacity-90 mb-3 leading-tight">{hoveredElement.name}</h5>
-                      
                       <div className="space-y-1.5">
                         <div className="bg-white/50 p-1.5 rounded-lg border border-black/5">
                           <p className="text-[7px] font-black uppercase opacity-50 mb-0.5">Familia</p>
@@ -744,7 +687,6 @@ export default function App() {
           </div>
         </div>
       )}
-
     </Shell>
   );
 }

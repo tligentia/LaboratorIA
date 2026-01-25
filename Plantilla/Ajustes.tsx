@@ -1,22 +1,19 @@
-
 import React, { useState, useEffect } from 'react';
-import { X, ShieldCheck, RefreshCcw, Database, Loader2, Sparkles, Send, Cpu, ChevronDown, Globe, Plus, Zap, Key } from 'lucide-react';
-import { crypto, validateKey, listAvailableModels, askGemini, getShortcutKey } from './Parameters';
+import { X, ShieldCheck, RefreshCcw, Database, Loader2, Sparkles, Send, Cpu, ChevronDown, Globe, Plus, Zap } from 'lucide-react';
+import { crypto, validateKey, listAvailableModels, askGemini } from './Parameters';
 import { Obfuscator } from './Obfuscator';
 
 interface AjustesProps {
   isOpen: boolean;
   onClose: () => void;
   userIp: string | null;
-  apiKey: string;
-  onApiKeySave: (key: string) => void;
 }
 
-export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKey, onApiKeySave }) => {
+// Fix: Removed apiKey and onApiKeySave props to comply with strict GenAI security guidelines
+export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => {
   const [showObfuscator, setShowObfuscator] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [isValidating, setIsValidating] = useState(false);
-  const [keyInput, setKeyInput] = useState(apiKey);
   
   // AI Sandbox states
   const [aiQuestion, setAiQuestion] = useState('');
@@ -38,10 +35,6 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKe
   const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
   const isAuthorized = !hostname || hostname === 'localhost' || hostname === 'hello.tligent.com';
   const isCurrentIpMemorized = userIp ? memorizedIps.includes(crypto.obfuscate(userIp)) : false;
-
-  useEffect(() => {
-    setKeyInput(apiKey);
-  }, [apiKey]);
 
   const loadModels = async () => {
     setIsLoadingModels(true);
@@ -67,24 +60,12 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKe
     }
   };
 
-  const handleConfigCheck = async (keyOverride?: string) => {
+  const handleConfigCheck = async () => {
     setIsValidating(true);
-    const ok = await validateKey(keyOverride || apiKey);
+    const ok = await validateKey();
     setStatus(ok ? 'success' : 'error');
     if (ok) await loadModels();
     setIsValidating(false);
-  };
-
-  const handleKeyChange = (val: string) => {
-    setKeyInput(val);
-    const shortcut = getShortcutKey(val);
-    if (shortcut) {
-      onApiKeySave(shortcut);
-      handleConfigCheck(shortcut);
-    } else {
-      onApiKeySave(val);
-    }
-    setStatus('idle');
   };
 
   useEffect(() => {
@@ -113,7 +94,7 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKe
     if (!aiQuestion.trim() || isAsking) return;
     setIsAsking(true);
     try {
-      const res = await askGemini(aiQuestion, selectedModel, apiKey);
+      const res = await askGemini(aiQuestion, selectedModel);
       setAiAnswer(res);
     } catch (e: any) {
       setAiAnswer(`System Error: ${e.message}`);
@@ -146,18 +127,7 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp, apiKe
           
           {/* SECCIÓN 1: CONFIGURACIÓN DE MOTOR */}
           <div className="space-y-4 bg-gray-50/30 p-4 rounded-3xl border border-gray-100">
-            <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-gray-900 flex items-center gap-2 px-1">
-                <Key size={14} className="text-red-700" /> Gemini API Key
-              </label>
-              <input 
-                type="password"
-                value={keyInput}
-                onChange={(e) => handleKeyChange(e.target.value)}
-                placeholder="Pegar clave o usar atajo ('ok' / 'cv')..."
-                className="w-full bg-white border border-gray-200 p-3 rounded-2xl text-xs font-bold font-mono outline-none focus:ring-2 focus:ring-gray-900 shadow-sm transition-colors hover:border-red-200"
-              />
-            </div>
+            {/* Fix: Removed API Key input as it must be obtained exclusively from process.env.API_KEY */}
             
             <div className="space-y-2">
               <label className="text-[10px] font-black uppercase tracking-widest text-gray-900 flex items-center gap-2 px-1">
