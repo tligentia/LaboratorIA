@@ -150,7 +150,7 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => 
                   type={showKey ? "text" : "password"}
                   value={localKey}
                   onChange={(e) => handleKeyChange(e.target.value)}
-                  placeholder="Clave o atajo (ok/cv)..."
+                  placeholder="Introduzca su APIKey"
                   className="w-full bg-white border border-gray-200 p-3 pr-20 rounded-2xl text-xs font-mono focus:ring-2 focus:ring-gray-900 outline-none transition-all shadow-sm"
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
@@ -164,7 +164,7 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => 
                   <div className={`w-2 h-2 rounded-full ${status === 'success' ? 'bg-green-500' : status === 'error' ? 'bg-red-500' : 'bg-gray-200'}`}></div>
                 </div>
               </div>
-              <p className="text-[8px] text-gray-400 px-2 uppercase font-bold tracking-tight">Utilice los atajos maestros para sincronización corporativa.</p>
+              <p className="text-[8px] text-gray-400 px-2 uppercase font-bold tracking-tight">Sincronización de credenciales corporativas.</p>
             </div>
             
             <div className="space-y-2">
@@ -203,7 +203,6 @@ export const Ajustes: React.FC<AjustesProps> = ({ isOpen, onClose, userIp }) => 
                    {status === 'success' ? 'MOTOR LISTO' : status === 'error' ? 'FALLO MOTOR' : 'ESPERANDO'}
                  </span>
                </div>
-               {/* Fixed: Line 205 error by using state variable 'isValidating' instead of setter 'setIsValidating' */}
                <button onClick={() => handleConfigCheck()} disabled={isValidating} className="text-gray-400 hover:text-red-700 transition-all active:rotate-180">
                  {isValidating ? <Loader2 size={14} className="animate-spin" /> : <RefreshCcw size={14} />}
                </button>
