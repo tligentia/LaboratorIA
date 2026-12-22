@@ -42,19 +42,10 @@ export const crypto = {
 };
 
 /**
- * Identifica atajos de teclado para recuperar claves ofuscadas
+ * Atajo de clave retirado: siempre devuelve null.
  */
-export const getShortcutKey = (key: string): string | null => {
-  const lowerKey = key.toLowerCase().trim();
-  if (lowerKey === 'ok') {
-    const secret = "NSUTBjYXNicpJlE3BxYWXhhSCFhFPzNQVyYZOBI5PR8ECg41Lw4i";
-    return crypto.deobfuscate(secret, "tligent");
-  } else if (lowerKey === 'cv') {
-    const secret = "NSUTBjYXNRczGh8LBEwaBzEuFSpDIFUkOEgKIy5fOi0pHTYgIygi";
-    return crypto.deobfuscate(secret, "tligent");
-  }
-  return null;
-};
+// Las claves que había aquí se retiraron el 22/12/2026: nunca se guardan claves en el código.
+export const getShortcutKey = (_key: string): string | null => null;
 
 // Fixed: Strictly using process.env.API_KEY directly as per @google/genai Coding Guidelines.
 export const validateKey = async (): Promise<boolean> => {
